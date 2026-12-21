@@ -157,6 +157,14 @@ for (const [k, list] of Object.entries(museumRaw)) {
 
 // ---------- crops ----------
 const crops = [];
+// lowest town rank (0=F … 6=S) at which a regular shop sells the seed; Ben's Caravan is random, so it doesn't count
+function seedRank(seedId) {
+  const f = path.join(DB, 'items', seedId + '.json');
+  if (!fs.existsSync(f)) return undefined;
+  const buy = (JSON.parse(fs.readFileSync(f, 'utf8')).buyAt || []).filter((b) => !/caravan/i.test(b.shop?.displayName || ''));
+  if (!buy.length) return undefined;
+  return Math.min(...buy.map((b) => b.townRank || 0));
+}
 function cropFrom(c, kind) {
   const drop = c.dropData?.[0];
   const cropId = ref(drop?.itemId || c.pickupableItemId);
@@ -175,6 +183,7 @@ function cropFrom(c, kind) {
     y: drop ? (drop.dropRange.min + drop.dropRange.max) / 2 : 1,
     cost: c.item.price || 0,
     ...(c.firstYield ? { fy: c.firstYield } : {}),
+    ...(seedRank(c.item.id) ? { rk: seedRank(c.item.id) } : {}),
     ...(c.isTrellisCrop ? { tr: 1 } : {}),
   });
 }
@@ -452,6 +461,72 @@ for (const id of Object.keys(items)) {
     detailCount++;
   }
 }
+
+// ---------- crafting & artisan machines ----------
+const generic = {};
+const addGeneric = (g) => {
+  if (!g?.key || generic[g.key]) return;
+  const n = t(g.displayName);
+  generic[g.key] = { n: n && !isKeyLike(n) ? n : human(g.key.replace(/^(Generic|Any)_/, 'Any ')), i: icon(g.iconName) };
+};
+for (const f of fs.readdirSync(path.join(DB, 'items'))) {
+  const d = JSON.parse(fs.readFileSync(path.join(DB, 'items', f), 'utf8'));
+  for (const k of ['craftedFrom', 'cookedFrom', 'usedToCraft', 'usedToCook', 'mixedFrom'])
+    for (const r of d[k] || []) for (const g of r.genericIngredients || []) addGeneric(g.genericItem);
+  for (const k of ['artisanResult', 'artisanIngredient']) for (const r of d[k] || []) if (r.genericInput) addGeneric(r.genericInput);
+}
+const genRef = (key) => {
+  if (!generic[key]) generic[key] = { n: human(key.replace(/^(Generic|Any)_/, 'Any ')), i: null };
+  return key;
+};
+const craft = read('crafting-recipes.json')
+  .map((r) => {
+    const id = ref(r.key);
+    if (!id) return null;
+    return {
+      id,
+      a: r.amount,
+      cat: r.category,
+      ing: [
+        ...r.ingredients.map((x) => ({ id: ref(x.item.id), a: x.amount })).filter((x) => x.id),
+        ...r.genericIngredients.map((x) => ({ g: genRef(x.key), a: x.amount })),
+      ],
+      ...(r.craftingUnlock ? { m: { t: r.craftingUnlock.masteryType, l: r.craftingUnlock.masteryLevel } } : {}),
+    };
+  })
+  .filter(Boolean);
+const procMap = read('processor-mapping.json')[0];
+const MACHINE_ALIAS = { yogurtmachine: 'yoghurtmachine' };
+const minutes = (d, tm) => (d || 0) * 1440 + (tm?.hours || 0) * 60 + (tm?.minutes || 0);
+const machines = Object.entries(read('item-processing.json')[0]).map(([key, rows]) => {
+  const lk = key.toLowerCase();
+  const mItem = procMap[MACHINE_ALIAS[lk] || lk];
+  const mid = mItem ? ref(mItem.id) : null;
+  return {
+    key: lk,
+    id: mid,
+    n: mid ? null : human(key),
+    rows: rows
+      .map((r) => {
+        const o = ref(r.output?.item?.id);
+        if (!o) return null;
+        const inId = r.input?.item?.id ? ref(r.input.item.id) : null;
+        const g = r.genericInput ? genRef(r.genericInput.key) : null;
+        if (!inId && !g) return null;
+        return {
+          ...(inId ? { i: inId, ia: r.input.amount } : {}),
+          ...(g ? { g, ga: r.genericInput.amount } : {}),
+          ...(r.additionalInput?.length ? { ad: r.additionalInput.map((x) => [ref(x.item.id), x.amount]).filter((x) => x[0]) } : {}),
+          o,
+          oa: r.output.amount,
+          tm: minutes(r.day, r.time),
+        };
+      })
+      .filter(Boolean),
+  };
+}).filter((m) => m.rows.length);
+fs.writeFileSync(path.join(OUT_DATA, 'crafting.json'), JSON.stringify({ generic, craft, machines }));
+console.log(`crafting ${craft.length}, machines ${machines.length} (${machines.reduce((a, m) => a + m.rows.length, 0)} rows), generic ${Object.keys(generic).length}`);
 
 // ---------- copy icons ----------
 fs.rmSync(OUT_ICONS, { recursive: true, force: true });

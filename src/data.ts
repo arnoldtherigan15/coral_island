@@ -32,6 +32,7 @@ export type Crop = {
   cost: number;
   fy?: number;
   tr?: 1;
+  rk?: number; // town rank needed to buy the seed (0=F)
 };
 export type Loose = { n: string; i: string | null };
 export type BundleItem = { k: string; id?: string; n?: string; i?: string | null; a: number; q?: string };
@@ -70,6 +71,20 @@ export async function loadCore(): Promise<Core> {
   const r = await fetch(`${base}data/core.json`);
   if (!r.ok) throw new Error('Failed to load game data');
   return r.json();
+}
+
+export type Crafting = {
+  generic: Record<string, { n: string; i: string | null }>;
+  craft: { id: string; a: number; cat: string; ing: { id?: string; g?: string; a: number }[]; m?: { t: string; l: number } }[];
+  machines: { key: string; id: string | null; n: string | null; rows: { i?: string; ia?: number; g?: string; ga?: number; ad?: [string, number][]; o: string; oa: number; tm: number }[] }[];
+};
+let craftingPromise: Promise<Crafting> | null = null;
+export function loadCrafting() {
+  craftingPromise ??= fetch(`${base}data/crafting.json`).then((r) => {
+    if (!r.ok) throw new Error('crafting');
+    return r.json();
+  });
+  return craftingPromise;
 }
 
 const detailCache = new Map<string, Promise<Detail | null>>();

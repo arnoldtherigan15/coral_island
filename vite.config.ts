@@ -26,7 +26,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,woff2,png}', 'data/core.json', 'data/lang-id.json'],
+        globPatterns: ['**/*.{js,css,html,woff2,png}', 'data/core.json', 'data/lang-id.json', 'data/crafting.json'],
         globIgnores: ['icons/**', 'portraits/**', 'data/items/**'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         runtimeCaching: [

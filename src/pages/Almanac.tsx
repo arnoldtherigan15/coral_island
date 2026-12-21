@@ -1,33 +1,47 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { type Crop, useData } from '../data';
-import { cropProfit, eventsOn, fmt, fmtG, fmtGpd, priceAt } from '../game';
+import { cropProfit, eventsOn, fmt, fmtG, fmtGpd, priceAt, RANKS } from '../game';
 import { useT, useVocab } from '../i18n';
 import { setUi, toggleFlag, useStore } from '../store';
 import { Icon, SEASON_ICON } from '../components/Icon';
-import { Avatar, Bar, CheckCircle, Chip, Chips, Empty, ItemIcon, PageHeader, SearchBox, Segmented } from '../components/ui';
+import { Avatar, Bar, CheckCircle, Chip, Chips, Empty, ItemIcon, PageHeader, SearchBox } from '../components/ui';
+import { ArtisanTab, CraftingTab } from './Crafting';
 
-type Tab = 'crops' | 'cooking' | 'calendar' | 'search';
+type Tab = 'crops' | 'cooking' | 'crafting' | 'artisan' | 'calendar' | 'search';
 
 export default function Almanac() {
   const [params, setParams] = useSearchParams();
   const tab = (params.get('tab') as Tab) || 'crops';
   const t = useT();
+  const barRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    barRef.current?.querySelector('.active')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }, [tab]);
   return (
     <div className="page">
       <PageHeader icon="book" color="yellow" title={t('Almanac')} sub={t('Crops, Kitchen, Calendar & Search')} />
-      <Segmented
-        value={tab}
-        onChange={(v) => setParams({ tab: v }, { replace: true })}
-        options={[
-          { v: 'crops', label: t('Crops') },
-          { v: 'cooking', label: t('Cooking') },
-          { v: 'calendar', label: t('Calendar') },
-          { v: 'search', label: t('Search') },
-        ]}
-      />
+      <div className="tabbar" ref={barRef}>
+        {(
+          [
+            ['crops', 'Crops', 'leaf'],
+            ['cooking', 'Cooking', 'pot'],
+            ['crafting', 'Crafting', 'hammer'],
+            ['artisan', 'Artisan', 'sun'],
+            ['calendar', 'Calendar', 'calendar'],
+            ['search', 'Search', 'search'],
+          ] as [Tab, string, string][]
+        ).map(([k, label, icon]) => (
+          <button key={k} className={`tap ${tab === k ? 'active' : ''}`} onClick={() => setParams({ tab: k }, { replace: true })}>
+            <Icon name={icon} size={18} />
+            {t(label)}
+          </button>
+        ))}
+      </div>
       {tab === 'crops' && <Crops />}
       {tab === 'cooking' && <Cooking />}
+      {tab === 'crafting' && <CraftingTab />}
+      {tab === 'artisan' && <ArtisanTab />}
       {tab === 'calendar' && <Calendar />}
       {tab === 'search' && <Search />}
     </div>
@@ -46,13 +60,16 @@ function Crops() {
   const [kind, setKind] = useState<Crop['k'] | 'all'>('all');
   const [season, setSeason] = useState<number | null>(null);
   const [unshipped, setUnshipped] = useState(false);
+  const [myRank, setMyRank] = useState(false);
+  const rank = useStore((s) => s.rank);
+  const rankIdx = RANKS.indexOf(rank);
   const rows = useMemo(
     () =>
       core.crops
-        .filter((c) => (kind === 'all' || c.k === kind) && (season === null || c.s.includes(season)) && (!unshipped || !shipped[c.id]))
+        .filter((c) => (kind === 'all' || c.k === kind) && (season === null || c.s.includes(season)) && (!unshipped || !shipped[c.id]) && (!myRank || (c.rk ?? 0) <= rankIdx))
         .map((c) => ({ c, p: cropProfit(c, core.items[c.id], quality) }))
         .sort((a, b) => b.p.gpd - a.p.gpd),
-    [core, kind, season, quality, unshipped, shipped],
+    [core, kind, season, quality, unshipped, shipped, myRank, rankIdx],
   );
   const max = rows[0]?.p.gpd || 1;
   const seasonsLabel = (c: Crop) => (c.s.length === 4 ? t('All year') : c.s.map((s) => v.seasonShort(s)).join('/'));
@@ -80,6 +97,9 @@ function Crops() {
             {v.seasonShort(i)}
           </Chip>
         ))}
+        <Chip active={myRank} onClick={() => setMyRank(!myRank)} color="coral" icon="lock">
+          {t('Rank {r} only', { r: rank })}
+        </Chip>
         <Chip active={unshipped} onClick={() => setUnshipped(!unshipped)} color="green" icon="box">
           {t('Not shipped')}
         </Chip>
@@ -92,7 +112,7 @@ function Crops() {
       </div>
       <div className="podium">
         {rows.slice(0, 3).map(({ c, p }, i) => (
-          <Link key={c.id} to={`/item/${c.id}`} className={`podium-card ${i === 0 ? 'first' : ''}`}>
+          <Link key={c.id} to={`/item/${c.id}`} className={`podium-card tap ${i === 0 ? 'first' : ''}`}>
             <div className="row between">
               <span className={`rank-tag r${i + 1}`}>#{i + 1}</span>
               <CheckCircle on={!!shipped[c.id]} onClick={() => toggleFlag('shipped', c.id)} dashed size={28} label={t('Shipped')} />
@@ -103,17 +123,20 @@ function Crops() {
             <b className="ellipsis">{core.items[c.id]?.n}</b>
             <span className="gold big">{fmtGpd(p.gpd)}</span>
             <span className="muted small">{seasonsLabel(c)}</span>
+            <RankTag rk={c.rk} rankIdx={rankIdx} />
           </Link>
         ))}
       </div>
-      <div className="list">
+      <div className="list stagger">
         {rows.slice(3).map(({ c, p }) => (
-          <Link key={c.id} to={`/item/${c.id}`} className="crop-row">
+          <Link key={c.id} to={`/item/${c.id}`} className="crop-row tap">
             <span className="icon-box">
               <ItemIcon id={c.id} size={52} />
             </span>
             <div className="crop-mid">
-              <b className="ellipsis">{core.items[c.id]?.n}</b>
+              <b className="ellipsis">
+                {core.items[c.id]?.n} <RankTag rk={c.rk} rankIdx={rankIdx} />
+              </b>
               <span className="muted small ellipsis">
                 {seasonsLabel(c)} · {c.fy ?? c.g}d{c.rg ? ` +${c.rg}d` : ''} · {t('{n} g seed', { n: fmt(c.cost) })}
               </span>
@@ -187,7 +210,7 @@ function Cooking() {
         {list.map((r) => {
           const it = core.items[r.id];
           return (
-            <Link key={r.id} to={`/item/${r.id}`} className={`recipe-row ${cooked[r.id] ? 'done' : ''}`}>
+            <Link key={r.id} to={`/item/${r.id}`} className={`recipe-row tap ${cooked[r.id] ? 'done' : ''}`}>
               <span className="icon-box">
                 <ItemIcon id={r.id} size={52} />
               </span>
@@ -344,5 +367,14 @@ function Search() {
       </div>
       {needle.length >= 2 && !res.items.length && !res.npcs.length && <Empty>{t('No results for “{q}”.', { q })}</Empty>}
     </>
+  );
+}
+
+function RankTag({ rk, rankIdx }: { rk?: number; rankIdx: number }) {
+  if (!rk || rk <= rankIdx) return null;
+  return (
+    <span className="rank-lock">
+      <Icon name="lock" size={11} /> {RANKS[rk]}
+    </span>
   );
 }

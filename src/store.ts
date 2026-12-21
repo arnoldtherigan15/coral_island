@@ -13,6 +13,7 @@ export type State = {
   donated: Record<string, true>; // item id
   shipped: Record<string, true>; // item id
   cooked: Record<string, true>; // recipe item id
+  crafted: Record<string, true>; // crafting recipe item id
   gifts: Record<string, { wk: string; n: number }>; // weekly gifts per npc
   hearts: Record<string, number>;
   ui: {
@@ -34,6 +35,7 @@ export const defaultState: State = {
   donated: {},
   shipped: {},
   cooked: {},
+  crafted: {},
   gifts: {},
   hearts: {},
   ui: {
@@ -89,7 +91,7 @@ export function useStore<T>(sel: (s: State) => T): T {
 }
 
 // ---- helpers ----
-type FlagKey = 'offered' | 'donated' | 'shipped' | 'cooked';
+type FlagKey = 'offered' | 'donated' | 'shipped' | 'cooked' | 'crafted';
 export function toggleFlag(kind: FlagKey, id: string, value?: boolean) {
   setState((s) => {
     const m = { ...s[kind] };

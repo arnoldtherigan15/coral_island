@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useData } from '../data';
-import { cropProfit, daysUntil, eventsOn, fmtG, fmtGpd, isLive, liveRangeLabel, nextFestival, plantSlack, RANK_TITLE, TIME_RANGE, TIMES, WEATHERS } from '../game';
+import { cropProfit, daysUntil, eventsOn, fmtG, fmtGpd, isLive, liveRangeLabel, nextFestival, plantSlack, RANK_TITLE, RANKS, TIME_RANGE, TIMES, WEATHERS } from '../game';
 import { useT, useVocab } from '../i18n';
 import { setDate, shiftDay, toggleFlag, useStore } from '../store';
 import { Icon, KIND_ICON, SEASON_ICON, TIME_ICON, WEATHER_ICON } from '../components/Icon';
@@ -39,14 +39,12 @@ export default function Today() {
   const nfIn = daysUntil(date, nf.s, nf.d);
   const festToday = upcoming.find((e) => e.kind === 'fest' && e.d === date.d);
 
-  const plantable = useMemo(
-    () =>
-      core.crops
-        .map((c) => ({ c, slack: plantSlack(c, date), p: cropProfit(c, core.items[c.id], 0) }))
-        .filter((x) => x.slack !== null)
-        .sort((a, b) => b.p.gpd - a.p.gpd),
-    [core, date],
-  );
+  const rankIdx = RANKS.indexOf(rank);
+  const { plantable, lockedCount } = useMemo(() => {
+    const all = core.crops.map((c) => ({ c, slack: plantSlack(c, date), p: cropProfit(c, core.items[c.id], 0) })).filter((x) => x.slack !== null);
+    const ok = all.filter((x) => (x.c.rk ?? 0) <= rankIdx).sort((a, b) => b.p.gpd - a.p.gpd);
+    return { plantable: ok, lockedCount: all.length - ok.length };
+  }, [core, date, rankIdx]);
 
   const altarDone = core.altars.reduce((n, a) => n + a.bundles.filter((b) => b.items.filter((i) => offered[i.k]).length >= b.need).length, 0);
   const museumDone = Object.values(core.museum).flat().filter((id) => donated[id]).length;
@@ -60,6 +58,11 @@ export default function Today() {
   return (
     <div className="page">
       <section className={`hero-today season-${date.s}`}>
+        <div className="hero-fx" aria-hidden="true">
+          {Array.from({ length: 9 }, (_, i) => (
+            <i key={i} />
+          ))}
+        </div>
         <div className="hero-top">
           <span className="island-pill">
             <Icon name={SEASON_ICON[date.s]} size={18} /> {t('STARLET ISLAND')}
@@ -68,21 +71,21 @@ export default function Today() {
             <Link to="/settings" className="rank-pill" aria-label={t('Town rank & settings')}>
               {t('RANK')} <b>{rank}</b>
             </Link>
-            <Link to="/settings" className="round-btn glass" aria-label={t('Settings')}>
-              <Icon name="gear" size={22} />
+            <Link to="/settings" className="round-btn glass sm-hero" aria-label={t('Settings')}>
+              <Icon name="gear" size={20} />
             </Link>
           </div>
         </div>
         <div className="hero-date">
           <div>
-            <h1>{t('{season} · Day {d}', { season, d: date.d })}</h1>
+            <h1 key={`${date.s}-${date.d}`} className="date-flip">{t('{season} · Day {d}', { season, d: date.d })}</h1>
             <p>
               {t('Year {y}', { y: date.y })} · {v.weekday(date.d)} · {v.word(date.w)} · {v.word(date.t)} ({TIME_RANGE[date.t]})
             </p>
           </div>
           <div className="day-nav">
-            <button className="round-btn glass" onClick={() => shiftDay(-1)} aria-label={t('Previous day')}>
-              <Icon name="back" size={22} />
+            <button className="prev-day" onClick={() => shiftDay(-1)} aria-label={t('Previous day')}>
+              <Icon name="back" size={18} /> {t('Prev')}
             </button>
             <button className="next-day" onClick={() => shiftDay(1)}>
               {t('Next Day')} <Icon name="chevron" size={20} />
@@ -120,10 +123,10 @@ export default function Today() {
 
       <SectionTitle title={t('Birthdays & Festivals')} sub={t('Upcoming in {season}', { season })} badge={t('{n} left', { n: upcoming.length })} />
       {bdays.length ? (
-        <div className="h-scroll">
+        <div className="h-scroll stagger">
           {bdays.map((e) =>
             e.kind === 'bday' ? (
-              <Link key={e.npc.key} to={`/townies/${e.npc.key}`} className="bday-card">
+              <Link key={e.npc.key} to={`/townies/${e.npc.key}`} className="bday-card tap">
                 <div className="bday-avatar">
                   <Avatar npc={e.npc} size={88} ring="var(--orange)" />
                   <span className={`bday-badge ${e.d === date.d ? 'today' : ''}`}>{e.d === date.d ? t('Today!') : `${v.seasonShort(e.s)} ${e.d}`}</span>
@@ -173,14 +176,14 @@ export default function Today() {
           {t('Ocean Critters')} ({counts.critter})
         </Chip>
       </Chips>
-      <div className="grid-2">
+      <div className="grid-2 stagger" key={`${kind}-${date.s}-${date.d}-${date.w}-${date.t}`}>
         {shown.slice(0, 6).map((c) => {
           const it = core.items[c.id];
           const range = liveRangeLabel(c, date, v.seasonShort);
           const rare = c.r !== 'Common' && c.r !== 'Uncommon';
           const loc = c.sp.find((sp) => sp.s.includes(date.s))?.l[0] || c.sp[0]?.l[0];
           return (
-            <Link key={c.id} to={`/item/${c.id}`} className={`catch-card ${donated[c.id] ? 'done' : ''}`}>
+            <Link key={c.id} to={`/item/${c.id}`} className={`catch-card tap ${donated[c.id] ? 'done' : ''}`}>
               <div className="catch-top">
                 {range ? <span className="tag hot">{range}</span> : rare ? <span className={`tag r-${c.r.toLowerCase()}`}>{v.word(c.r)}</span> : null}
                 <button
@@ -216,13 +219,29 @@ export default function Today() {
         </button>
       )}
 
-      <SectionTitle title={t('Still Plantable Today')} sub={t('Finish before {season} Day 28', { season })} badge={t('{n} crops', { n: plantable.length })} />
-      <div className="h-scroll">
+      <SectionTitle
+        title={t('Still Plantable Today')}
+        sub={
+          <>
+            {t('Finish before {season} Day 28', { season })}
+            {lockedCount > 0 && (
+              <>
+                {' · '}
+                <Link to="/settings" className="lock-note">
+                  <Icon name="lock" size={13} /> {t('{n} more at higher rank', { n: lockedCount })}
+                </Link>
+              </>
+            )}
+          </>
+        }
+        badge={t('{n} crops', { n: plantable.length })}
+      />
+      <div className="h-scroll stagger">
         {plantable.map(({ c, slack, p }) => {
           const it = core.items[c.id];
           const urgent = slack !== null && slack !== Infinity && slack <= 3;
           return (
-            <Link key={c.id} to={`/item/${c.id}`} className={`plant-card ${urgent ? 'urgent' : ''}`}>
+            <Link key={c.id} to={`/item/${c.id}`} className={`plant-card tap ${urgent ? 'urgent' : ''}`}>
               <div className="plant-head">
                 <span className="icon-box">
                   <ItemIcon id={c.id} size={50} />

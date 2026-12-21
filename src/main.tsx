@@ -11,6 +11,7 @@ import './styles.css';
 import { buildIndex, type Core, DataCtx, loadCore } from './data';
 import { applyTheme, useStore } from './store';
 import { Icon } from './components/Icon';
+import { SkeletonPage } from './components/ui';
 import { loadOverlay, localizeCore, type Overlay, useT } from './i18n';
 import Today from './pages/Today';
 import Altars, { AltarDetail } from './pages/Altars';
@@ -90,11 +91,8 @@ function App() {
     );
   if (!ctx)
     return (
-      <div className="splash">
-        <div className="splash-logo">
-          <Icon name="sparkle" size={40} />
-        </div>
-        <p>{t('Loading island…')}</p>
+      <div className="app">
+        <SkeletonPage />
       </div>
     );
   return (

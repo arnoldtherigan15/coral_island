@@ -13,11 +13,12 @@ import {
   plantSlack,
   priceAt,
   rangeLabel,
+  RANKS,
 } from '../game';
 import { useLang, useT, useVocab } from '../i18n';
 import { toggleFlag, useStore } from '../store';
 import { Icon, KIND_ICON } from '../components/Icon';
-import { Avatar, DetailHeader, Empty, ItemIcon, ToggleBar } from '../components/ui';
+import { Avatar, DetailHeader, Empty, ItemIcon, SkeletonList, ToggleBar } from '../components/ui';
 
 const KIND_LABEL: Record<string, string> = { fish: 'Fish', insect: 'Insect', critter: 'Ocean Critter' };
 const HERO_COLOR: Record<string, string> = { fish: 'blue', insect: 'green', critter: 'teal' };
@@ -116,6 +117,7 @@ export default function ItemDetail() {
           <h3>{t('Growth & Seasonal Profit')}</h3>
           <KV k={t('Seasons')} v={crop.s.length === 4 ? t('All year') : crop.s.map((x) => v.season(x)).join(', ')} />
           <KV k={t('Seed Cost')} v={fmtG(crop.cost)} />
+          {crop.rk ? <KV k={t('Seed unlocks at')} v={t('Town rank {r}', { r: RANKS[crop.rk] })} /> : null}
           <KV k={t(isPerennial(crop) ? 'First harvest' : 'Grow Time')} v={t('{n} days', { n: crop.fy ?? crop.g })} />
           {crop.rg > 0 && <KV k={t('Regrows every')} v={t('{n} days', { n: crop.rg })} />}
           {crop.y !== 1 && <KV k={t('Yield / harvest')} v={`${crop.y}`} />}
@@ -194,7 +196,7 @@ export default function ItemDetail() {
 
       {(lovedBy.length > 0 || detail?.gift) && <GiftReactions lovedBy={lovedBy} gift={detail?.gift} />}
 
-      {detail === undefined && <p className="muted small center">{t('Loading more info…')}</p>}
+      {detail === undefined && <SkeletonList rows={3} />}
       {detail?.s
         .filter((s) => !(recipe && s.t.startsWith('Recipe')) && !(crop && s.t === 'Grows from') && s.t !== 'Altar offering')
         .map((s) => (

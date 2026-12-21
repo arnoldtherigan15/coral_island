@@ -37,9 +37,18 @@ export function Avatar({ npc, size = 64, ring }: { npc: { key: string; img: stri
   );
 }
 
-export function PageHeader({ icon, color, title, sub, action }: { icon: string; color: string; title: string; sub: ReactNode; action?: ReactNode }) {
+export function PageHeader({ icon, color, title, sub, action, children }: { icon: string; color: string; title: string; sub: ReactNode; action?: ReactNode; children?: ReactNode }) {
+  // shrink the header once the page scrolls so a pinned search bar doesn't eat the screen
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    // hysteresis so the height change can't make it flicker around one scroll position
+    const on = () => setCompact((c) => (c ? window.scrollY > 20 : window.scrollY > 90));
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
   return (
-    <header className="page-header">
+    <header className={`page-header ${compact ? 'compact' : ''}`}>
       <div className="page-header-row">
         <span className={`app-tile bg-${color}`}>
           <Icon name={icon} size={28} />
@@ -50,6 +59,7 @@ export function PageHeader({ icon, color, title, sub, action }: { icon: string; 
         </div>
         {action}
       </div>
+      {children && <div className="page-header-extra">{children}</div>}
       <div className="rainbow" />
     </header>
   );

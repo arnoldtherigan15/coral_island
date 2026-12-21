@@ -3748,3 +3748,40 @@ img {
   height: 18px;
   margin: -9px 0 0 -9px;
 }
+
+/* pinned search inside the sticky page header */
+.page-header-extra {
+  padding-bottom: 12px;
+}
+.page-header-extra .search {
+  height: 50px;
+}
+.page-header .page-header-row,
+.page-header .app-tile,
+.page-header p,
+.page-header h1 {
+  transition: all 0.25s ease;
+}
+.page-header.compact .page-header-row {
+  padding-bottom: 10px;
+}
+.page-header.compact .app-tile {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+}
+.page-header.compact .app-tile svg {
+  width: 22px;
+  height: 22px;
+}
+.page-header.compact h1 {
+  font-size: 21px;
+}
+.page-header.compact p {
+  max-height: 0;
+  opacity: 0;
+  margin: 0;
+}
+.page-header p {
+  max-height: 24px;
+}

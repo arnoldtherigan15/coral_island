@@ -64,8 +64,9 @@ export default function Museum() {
         color="teal"
         title={t('Museum Almanac')}
         sub={t("{a} of {b} Donated to Scott's Museum", { a: doneTotal, b: idx.totals.museum })}
-      />
-      <SearchBox value={q} onChange={setQ} placeholder={t('Search {x}…', { x: t(meta.label).toLowerCase() })} />
+      >
+        <SearchBox value={q} onChange={setQ} placeholder={t('Search {x}…', { x: t(meta.label).toLowerCase() })} />
+      </PageHeader>
       <Chips>
         {TABS.map((tb) => (
           <Chip key={tb.v} active={tab === tb.v} onClick={() => set('tab', tb.v)} icon={tb.icon} color={tb.color}>

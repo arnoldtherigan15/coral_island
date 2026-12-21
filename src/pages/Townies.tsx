@@ -56,8 +56,9 @@ export default function Townies() {
         title={t('Townies & Gifts')}
         sub={t('{a} Islanders · {b} Romanceable', { a: counts.all, b: counts.date })}
         action={<RoundButton icon="sort" label={t('Sort by {x}', { x: t(nextSort) })} onClick={() => setUi('townSort', nextSort)} />}
-      />
-      <SearchBox value={q} onChange={setQ} placeholder={t('Search villagers or loved gifts…')} />
+      >
+        <SearchBox value={q} onChange={setQ} placeholder={t('Search villagers or loved gifts…')} />
+      </PageHeader>
       <Chips>
         <Chip active={f === 'all'} onClick={() => setF('all')} color="coral">
           {t('All')} ({counts.all})

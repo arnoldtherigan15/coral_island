@@ -182,7 +182,7 @@ export function NpcDetail() {
             </span>
           )}
           {npc.date ? (
-            <span className="hchip pink">
+            <span className="hchip hchip-pink">
               <Icon name="heart" size={16} fill /> {t('Dateable')}
             </span>
           ) : null}

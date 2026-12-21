@@ -68,7 +68,7 @@ export default function Museum() {
       <SearchBox value={q} onChange={setQ} placeholder={t('Search {x}…', { x: t(meta.label).toLowerCase() })} />
       <Chips>
         {TABS.map((tb) => (
-          <Chip key={tb.v} active={tab === tb.v} onClick={() => set('tab', tb.v)} icon={tb.icon} color="blue">
+          <Chip key={tb.v} active={tab === tb.v} onClick={() => set('tab', tb.v)} icon={tb.icon} color={tb.color}>
             {t(tb.label)} <span className="chip-count">{core.museum[tb.v].filter((id) => donated[id]).length}/{core.museum[tb.v].length}</span>
           </Chip>
         ))}

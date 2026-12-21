@@ -4,7 +4,7 @@ import { RANK_TITLE } from '../game';
 import { useT, useVocab } from '../i18n';
 import { setUi, toggleFlag, useStore } from '../store';
 import { Icon } from '../components/Icon';
-import { Bar, CheckCircle, DetailHeader, Empty, ItemIcon, PageHeader, RoundButton } from '../components/ui';
+import { Bar, CheckCircle, DetailHeader, Empty, ItemIcon, PageHeader, Ring } from '../components/ui';
 
 export function bundleDone(b: Bundle, offered: Record<string, true>) {
   return Math.min(b.need, b.items.filter((i) => offered[i.k]).length);
@@ -38,13 +38,14 @@ export default function Altars() {
         color="coral"
         title={t('Lake Temple & Altars')}
         sub={t('{a} Temple Shrines · {b} Offerings', { a: core.altars.length, b: total })}
-        action={<RoundButton icon={hide ? 'eyeOff' : 'eye'} label={t(hide ? 'Show completed' : 'Hide completed')} active={hide} onClick={() => setUi('hideDoneAltars', !hide)} />}
       />
       <section className="temple-card">
-        <div className="temple-ring">
-          <b>{done}</b>
-          <span>{t('of {n}', { n: total })}</span>
-        </div>
+        <Ring value={done} max={total} size={104} stroke={11} color="var(--teal)">
+          <span className="temple-ring-text">
+            <b>{done}</b>
+            <span>{t('of {n}', { n: total })}</span>
+          </span>
+        </Ring>
         <div className="temple-text">
           <span className="eyebrow">
             <span className="mint">{t('LAKE TEMPLE PROGRESS')}</span> <span className="pink">· {t('RANK')} {rank}</span>
@@ -54,10 +55,16 @@ export default function Altars() {
           <span className="muted small">{v.word(RANK_TITLE[rank])}</span>
         </div>
       </section>
+      <div className="row between altar-filter">
+        <span className="muted strong">{t('{n} offering bundles', { n: total })}</span>
+        <button className={`text-btn sm ${hide ? 'on' : ''}`} onClick={() => setUi('hideDoneAltars', !hide)}>
+          <Icon name={hide ? 'eyeOff' : 'eye'} size={16} /> {t(hide ? 'Show completed' : 'Hide completed')}
+        </button>
+      </div>
       {core.altars.map((a) => {
         const st = altarStats(a, offered);
         if (hide && st.bundles === a.bundles.length) return null;
-        const preview = a.bundles.flatMap((b) => b.items).slice(0, 5);
+        const preview = a.bundles.flatMap((b) => b.items).slice(0, 4);
         return (
           <Link key={a.key} to={`/altars/${a.slug}`} className={`altar-card top-${a.color}`}>
             <div className="altar-head">
@@ -67,7 +74,7 @@ export default function Altars() {
               <div className="altar-title">
                 <div className="row">
                   <h3>{a.name}</h3>
-                  <span className={`count c-${a.color}`}>
+                  <span className={`count cnt-${a.color}`}>
                     {st.bundles}/{a.bundles.length}
                   </span>
                 </div>
@@ -159,12 +166,16 @@ export function AltarDetail() {
         if (hide && full) return null;
         return (
           <section key={b.name} className={`bundle-card top-${a.color} ${full ? 'full' : ''}`}>
-            <h3>{b.name}</h3>
-            <span className={`count c-${a.color}`}>
-              {d}/{b.need}
-              {b.need < b.items.length ? ` · ${t('Pick {a} of {b}', { a: b.need, b: b.items.length })}` : ''}
-            </span>
-            <Bar value={d} max={b.need} color={`var(--${a.color})`} />
+            <div className="bundle-head">
+              <div className="row between">
+                <h3>{b.name}</h3>
+                <span className={`count cnt-${a.color}`}>
+                  {d}/{b.need}
+                  {b.need < b.items.length ? ` · ${t('Pick {a} of {b}', { a: b.need, b: b.items.length })}` : ''}
+                </span>
+              </div>
+              <Bar value={d} max={b.need} color={`var(--${a.color})`} />
+            </div>
             <div className="bundle-reward">
               <Icon name="gift" size={20} /> {t('Reward:')}{' '}
               {b.rewards.map((r, i) => (

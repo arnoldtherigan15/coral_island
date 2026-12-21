@@ -1372,46 +1372,46 @@ img {
   font-size: 15px;
   display: inline-block;
 }
-.c-green {
+.cnt-green {
   color: #7fd38b;
   background: rgba(79, 163, 92, 0.2);
 }
-.c-blue {
+.cnt-blue {
   color: #7fc8e8;
   background: rgba(61, 143, 178, 0.22);
 }
-.c-orange {
+.cnt-orange {
   color: #f2a86a;
   background: rgba(226, 128, 58, 0.22);
 }
-.c-purple {
+.cnt-purple {
   color: #b79af5;
   background: rgba(124, 85, 216, 0.25);
 }
-.c-teal {
+.cnt-teal {
   color: #7fe0cb;
   background: rgba(69, 183, 164, 0.22);
 }
-.c-red {
+.cnt-red {
   color: #f09a86;
   background: rgba(207, 90, 69, 0.22);
 }
-[data-theme='light'] .c-green {
+[data-theme='light'] .cnt-green {
   color: #2f7a3a;
 }
-[data-theme='light'] .c-blue {
+[data-theme='light'] .cnt-blue {
   color: #22698a;
 }
-[data-theme='light'] .c-orange {
+[data-theme='light'] .cnt-orange {
   color: #a85417;
 }
-[data-theme='light'] .c-purple {
+[data-theme='light'] .cnt-purple {
   color: #5b38b0;
 }
-[data-theme='light'] .c-teal {
+[data-theme='light'] .cnt-teal {
   color: #1d7d6c;
 }
-[data-theme='light'] .c-red {
+[data-theme='light'] .cnt-red {
   color: #a8392a;
 }
 .reward-pill {
@@ -3207,4 +3207,183 @@ img {
 .tabbar.no-bleed {
   margin: 0 0 4px;
   padding: 0;
+}
+
+/* ---------- v5 polish ---------- */
+.text-btn.sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  font-size: 14px;
+  white-space: nowrap;
+  flex: none;
+}
+.text-btn.on {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: #fff;
+}
+.hchip.hchip-pink {
+  background: var(--pink);
+  color: #fff;
+}
+.chip.active.c-teal {
+  background: var(--teal);
+}
+.chip.active.c-purple {
+  background: var(--purple);
+}
+.chip.active.c-green {
+  background: var(--green);
+}
+.chip.active {
+  color: #fff !important;
+}
+
+/* hero: day controls under the slider */
+.hero-date {
+  margin: 14px 0 12px;
+}
+.day-slider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 4px;
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.9;
+}
+.day-slider input {
+  flex: 1;
+}
+.day-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.prev-day,
+.next-day {
+  justify-content: center;
+  height: 50px;
+  padding: 0 12px;
+  border-radius: 16px;
+  font-size: 16px;
+  gap: 4px;
+}
+.prev-day {
+  background: rgba(255, 255, 255, 0.18);
+  border: 0;
+}
+.picker-row.tall button span {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* birthday badge: season coloured, separated from the avatar ring */
+.bday-badge {
+  border: 2.5px solid var(--card);
+  right: -30px;
+}
+.bday-badge.s0 {
+  background: #c867b5;
+}
+.bday-badge.s1 {
+  background: #e2803a;
+}
+.bday-badge.s2 {
+  background: #b9862a;
+}
+.bday-badge.s3 {
+  background: #4a93cf;
+}
+.bday-badge.today {
+  background: var(--pink);
+}
+
+/* lake temple card */
+.temple-ring-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+.temple-ring-text b {
+  font-size: 32px;
+}
+.temple-ring-text span {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 600;
+  margin-top: 2px;
+}
+.temple-card .ring {
+  flex: none;
+}
+[data-theme='light'] .temple-card {
+  background: linear-gradient(140deg, #ffffff, #e3f4ef);
+  border-color: #bfe3d9;
+  box-shadow: var(--shadow);
+}
+[data-theme='light'] .temple-card .mint {
+  color: #1d8a76;
+}
+[data-theme='light'] .progress-card {
+  background: linear-gradient(150deg, #ffffff, #e3f4ef);
+  border-color: #bfe3d9;
+}
+
+/* altar card middle row */
+.altar-mid {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.altar-mid .muted {
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+/* townies: avatar above the coloured band */
+.npc-avatar {
+  position: relative;
+  z-index: 1;
+}
+
+/* altar detail: bundle header stays visible while scrolling */
+.bundle-card {
+  overflow: visible;
+}
+.bundle-card::before {
+  border-radius: 28px 28px 0 0;
+}
+.bundle-head {
+  position: sticky;
+  top: calc(var(--safe-t) + 68px);
+  z-index: 3;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: -8px -12px 0;
+  padding: 8px 12px 12px;
+  border-radius: 18px;
+  background: var(--card);
+}
+.bundle-head h3 {
+  font-size: 21px;
+}
+.bundle-head .row {
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.tracker-row b {
+  font-size: 19px;
+  white-space: nowrap;
+}
+.altar-filter {
+  margin-top: 2px;
 }

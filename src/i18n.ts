@@ -275,6 +275,7 @@ const ID: Record<string, string> = {
   'Town rank & settings': 'Rank kota & pengaturan',
   'Day of season': 'Hari dalam musim',
   Prev: 'Kemarin',
+  'Prev Day': 'Kemarin',
   '{n} more at higher rank': '{n} lagi di rank lebih tinggi',
   Crafting: 'Kerajinan',
   Artisan: 'Artisan',

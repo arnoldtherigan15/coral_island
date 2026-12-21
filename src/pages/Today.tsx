@@ -83,14 +83,6 @@ export default function Today() {
               {t('Year {y}', { y: date.y })} · {v.weekday(date.d)} · {v.word(date.w)} · {v.word(date.t)} ({TIME_RANGE[date.t]})
             </p>
           </div>
-          <div className="day-nav">
-            <button className="prev-day" onClick={() => shiftDay(-1)} aria-label={t('Previous day')}>
-              <Icon name="back" size={18} /> {t('Prev')}
-            </button>
-            <button className="next-day" onClick={() => shiftDay(1)}>
-              {t('Next Day')} <Icon name="chevron" size={20} />
-            </button>
-          </div>
         </div>
         <div className="picker">
           <div className="picker-row four">
@@ -100,10 +92,11 @@ export default function Today() {
               </button>
             ))}
           </div>
-          <div className="picker-row four scroll">
+          <div className="picker-row four tall">
             {weathers.map((w) => (
               <button key={w} className={date.w === w ? 'sel-mint' : ''} onClick={() => setDate({ w })}>
-                <Icon name={WEATHER_ICON[w]} size={18} /> {v.word(w)}
+                <Icon name={WEATHER_ICON[w]} size={20} />
+                <span>{v.word(w)}</span>
               </button>
             ))}
           </div>
@@ -116,7 +109,17 @@ export default function Today() {
             ))}
           </div>
           <div className="day-slider">
+            <span>1</span>
             <input type="range" min={1} max={28} value={date.d} onChange={(e) => setDate({ d: Number(e.target.value) })} aria-label={t('Day of season')} />
+            <span>28</span>
+          </div>
+          <div className="day-nav">
+            <button className="prev-day" onClick={() => shiftDay(-1)} aria-label={t('Previous day')}>
+              <Icon name="back" size={20} /> {t('Prev Day')}
+            </button>
+            <button className="next-day" onClick={() => shiftDay(1)}>
+              {t('Next Day')} <Icon name="chevron" size={20} />
+            </button>
           </div>
         </div>
       </section>
@@ -129,7 +132,7 @@ export default function Today() {
               <Link key={e.npc.key} to={`/townies/${e.npc.key}`} className="bday-card tap">
                 <div className="bday-avatar">
                   <Avatar npc={e.npc} size={88} ring="var(--orange)" />
-                  <span className={`bday-badge ${e.d === date.d ? 'today' : ''}`}>{e.d === date.d ? t('Today!') : `${v.seasonShort(e.s)} ${e.d}`}</span>
+                  <span className={`bday-badge s${e.s} ${e.d === date.d ? 'today' : ''}`}>{e.d === date.d ? t('Today!') : `${v.seasonShort(e.s)} ${e.d}`}</span>
                 </div>
                 <b>{e.npc.name}</b>
                 <LovedChip npcKey={e.npc.key} />

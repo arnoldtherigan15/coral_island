@@ -113,10 +113,11 @@ export default function Today() {
           </div>
         </div>
         <div className="picker">
-          <div className="picker-row four">
+          <div className="picker-row four tall">
             {[0, 1, 2, 3].map((i) => (
               <button key={i} className={date.s === i ? 'sel-white' : ''} onClick={() => setDate({ s: i })}>
-                <Icon name={SEASON_ICON[i]} size={18} /> {v.seasonShort(i)}
+                <Icon name={SEASON_ICON[i]} size={20} />
+                <span>{v.seasonShort(i)}</span>
               </button>
             ))}
           </div>

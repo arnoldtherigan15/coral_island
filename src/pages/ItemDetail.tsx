@@ -18,6 +18,7 @@ import {
 import { useLang, useT, useVocab } from '../i18n';
 import { toggleFlag, useStore } from '../store';
 import { Icon, KIND_ICON } from '../components/Icon';
+import { MiniMap } from './MapPage';
 import { Avatar, DetailHeader, Empty, ItemIcon, SkeletonList, ToggleBar } from '../components/ui';
 
 const KIND_LABEL: Record<string, string> = { fish: 'Fish', insect: 'Insect', critter: 'Ocean Critter' };
@@ -104,9 +105,20 @@ export default function ItemDetail() {
               <Field label={t('Weather')} value={ALL_WEATHER(sp.w) ? t('Any weather') : sp.w.map(v.word).join(', ') || '—'} />
               <Field label={t('Time')} value={ALL_TIMES(sp.t) ? t('All day') : sp.t.map(v.word).join(', ') || '—'} />
               {rangeLabel(sp) && <Field label={t('Active days')} value={rangeLabel(sp, v.seasonShort)!} />}
-              <Field label={t('Locations')} value={sp.l.join(', ') || '—'} />
+              <div className="field">
+                <span>{t('Locations')}</span>
+                <div className="loc-chips">
+                  {sp.l.map((l) => (
+                    <Link key={l} to={`/map?loc=${encodeURIComponent(l)}`} className="loc-chip tap">
+                      <Icon name="pin" size={14} /> {l}
+                    </Link>
+                  ))}
+                  {!sp.l.length && '—'}
+                </div>
+              </div>
             </div>
           ))}
+          <MiniMap locations={[...new Set(critter.sp.flatMap((x) => x.l))]} />
           <Field label={t('Size')} value={`${critter.sz.c ? v.word(critter.sz.c) + ' · ' : ''}${critter.sz.min}–${critter.sz.max} cm`} />
           {critter.dif && <Field label={t('Difficulty')} value={`${v.word(critter.dif)}${critter.pat ? ` · ${t('{x} pattern', { x: critter.pat })}` : ''}`} />}
         </section>

@@ -20,6 +20,7 @@ import Almanac from './pages/Almanac';
 import ItemDetail from './pages/ItemDetail';
 import Settings from './pages/Settings';
 import Planner from './pages/Planner';
+import MapPage from './pages/MapPage';
 
 const TABS = [
   { to: '/', icon: 'today', label: 'Today' },
@@ -111,6 +112,7 @@ function App() {
             <Route path="/item/:id" element={<ItemDetail />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/planner" element={<Planner />} />
+            <Route path="/map" element={<MapPage />} />
             <Route path="*" element={<Today />} />
           </Routes>
         </main>

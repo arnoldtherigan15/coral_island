@@ -3506,3 +3506,185 @@ img {
   width: 28px;
   height: 28px;
 }
+
+/* ---------- map ---------- */
+.tabbar a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 15px;
+}
+.map-viewer {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  background: #9aa5a8;
+}
+.map-scroll {
+  height: min(62vh, 520px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.map-scroll::-webkit-scrollbar {
+  display: none;
+}
+.map-canvas {
+  position: relative;
+  width: 100%;
+  transition: width 0.25s ease;
+}
+.map-canvas img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  user-select: none;
+}
+.zoom-ctl {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.zoom-ctl .round-btn {
+  box-shadow: var(--shadow);
+}
+.poi {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: rgba(30, 45, 55, 0.75);
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  z-index: 1;
+}
+.poi.c-fishing {
+  background: #3d8fb2;
+}
+.poi.c-shop {
+  background: #e2803a;
+}
+.poi.c-waypoint {
+  background: #7c55d8;
+}
+.poi.c-area {
+  background: #45b7a4;
+}
+.poi.open {
+  z-index: 3;
+}
+.poi-label,
+.pin-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: rgba(20, 30, 38, 0.88);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.pin {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--coral);
+  border: 2.5px solid #fff;
+  box-shadow: 0 0 0 0 rgba(239, 138, 108, 0.7);
+  animation: pin-pulse 1.6s ease-out infinite;
+  z-index: 2;
+}
+.pin.big {
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  z-index: 4;
+}
+.pin-label {
+  background: var(--coral);
+  font-size: 13px;
+  bottom: calc(100% + 6px);
+}
+@keyframes pin-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 138, 108, 0.75);
+  }
+  100% {
+    box-shadow: 0 0 0 16px rgba(239, 138, 108, 0);
+  }
+}
+.mini-maps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.mini-map {
+  display: block;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  background: #9aa5a8;
+}
+.mini-map-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--card-2);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.loc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.loc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(239, 138, 108, 0.14);
+  color: var(--coral);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+/* long altar names (Indonesian) wrap; the count badge stays visible */
+.altar-title h3 {
+  white-space: normal;
+  line-height: 1.15;
+}
+.altar-title .row {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.altar-title .count {
+  flex: none;
+}

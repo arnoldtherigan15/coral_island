@@ -37,6 +37,10 @@ export default function Almanac() {
             {t(label)}
           </button>
         ))}
+        <Link to="/map" className="tap">
+          <Icon name="pin" size={18} />
+          {t('Map')}
+        </Link>
       </div>
       <Link to="/planner" className="planner-cta tap">
         <span className="app-tile sm bg-green">

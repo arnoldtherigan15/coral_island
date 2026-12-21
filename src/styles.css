@@ -3785,3 +3785,6 @@ img {
 .page-header p {
   max-height: 24px;
 }
+.page-header {
+  background: color-mix(in srgb, var(--bg) 95%, transparent);
+}

@@ -3688,3 +3688,63 @@ img {
 .altar-title .count {
   flex: none;
 }
+
+/* tappable location hints: soft pulsing ring so people notice they can open the map */
+.loc-chip {
+  position: relative;
+  animation: chip-pulse 2.2s ease-out infinite;
+}
+.loc-chip svg {
+  animation: pin-bob 2.2s ease-in-out infinite;
+}
+@keyframes chip-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 138, 108, 0.55);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 10px rgba(239, 138, 108, 0);
+  }
+}
+@keyframes pin-bob {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-3px);
+  }
+}
+.mini-map {
+  animation: map-glow 2.6s ease-out infinite;
+}
+@keyframes map-glow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 138, 108, 0.4);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 12px rgba(239, 138, 108, 0);
+  }
+}
+.mini-map-label {
+  color: var(--coral);
+}
+.mini-map-label::after {
+  content: '›';
+  margin-left: auto;
+  font-size: 20px;
+  line-height: 1;
+  animation: nudge 1.4s ease-in-out infinite;
+}
+@keyframes nudge {
+  50% {
+    transform: translateX(4px);
+  }
+}
+.mini-map .pin {
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+}

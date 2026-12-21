@@ -9,12 +9,12 @@ import { Bar, CheckCircle, Chip, Chips, Empty, ItemIcon, PageHeader, SearchBox }
 
 type Tab = keyof Core['museum'];
 const TABS: { v: Tab; label: string; icon: string; wing: string; color: string }[] = [
-  { v: 'fish', label: 'Fish', icon: 'fish', wing: 'Fish Wing', color: 'blue' },
-  { v: 'insects', label: 'Insects', icon: 'bug', wing: 'Insect Wing', color: 'green' },
-  { v: 'critters', label: 'Critters', icon: 'shell', wing: 'Ocean Critter Wing', color: 'teal' },
-  { v: 'artifacts', label: 'Artifacts', icon: 'museum', wing: 'Artifact Wing', color: 'orange' },
-  { v: 'gems', label: 'Gems', icon: 'star', wing: 'Gem Wing', color: 'purple' },
-  { v: 'fossils', label: 'Fossils', icon: 'paw', wing: 'Fossil Wing', color: 'red' },
+  { v: 'fish', label: 'Fish', icon: 'fish', wing: 'Fish Collection', color: 'blue' },
+  { v: 'insects', label: 'Insects', icon: 'bug', wing: 'Insect Collection', color: 'green' },
+  { v: 'critters', label: 'Critters', icon: 'shell', wing: 'Ocean Critter Collection', color: 'teal' },
+  { v: 'artifacts', label: 'Artifacts', icon: 'museum', wing: 'Artifact Collection', color: 'orange' },
+  { v: 'gems', label: 'Gems', icon: 'star', wing: 'Gem Collection', color: 'purple' },
+  { v: 'fossils', label: 'Fossils', icon: 'paw', wing: 'Fossil Collection', color: 'red' },
 ];
 const LIVING: Tab[] = ['fish', 'insects', 'critters'];
 

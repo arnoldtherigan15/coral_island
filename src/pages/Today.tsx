@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useData } from '../data';
-import { cropProfit, daysUntil, eventsOn, fmtG, fmtGpd, isLive, liveRangeLabel, nextFestival, plantSlack, RANK_TITLE, RANKS, TIME_RANGE, TIMES, WEATHERS } from '../game';
+import { cropProfit, priceAt, daysUntil, eventsOn, fmtG, fmtGpd, isLive, liveRangeLabel, nextFestival, plantSlack, RANK_TITLE, RANKS, TIME_RANGE, TIMES, WEATHERS } from '../game';
 import { useT, useVocab } from '../i18n';
+import { bestPlan, sellOptions } from '../planner';
+import { type Crafting, loadCrafting } from '../data';
 import { setDate, shiftDay, toggleFlag, useStore } from '../store';
 import { Icon, KIND_ICON, SEASON_ICON, TIME_ICON, WEATHER_ICON } from '../components/Icon';
 import { Avatar, Chip, Chips, Empty, ItemIcon, Ring, SectionTitle } from '../components/ui';
@@ -20,6 +22,7 @@ export default function Today() {
   const cooked = useStore((s) => s.cooked);
   const shipped = useStore((s) => s.shipped);
   const [kind, setKind] = useState<Kind>('all');
+  const [plantSort, setPlantSort] = useState<PlantSort>('profit');
   const nav = useNavigate();
 
   const live = useMemo(() => core.critters.filter((c) => isLive(c, date)), [core, date]);
@@ -41,8 +44,27 @@ export default function Today() {
 
   const rankIdx = RANKS.indexOf(rank);
   const underwaterOpen = useStore((s) => !!s.unlocks.underwater);
+  const machines = useStore((s) => s.ui.plan.machines);
+  const quality = useStore((s) => s.ui.quality);
+  const [craft, setCraft] = useState<Crafting | null>(null);
+  useEffect(() => {
+    loadCrafting().then(setCraft, () => setCraft(null));
+  }, []);
   const { plantable, underwater, lockedCount } = useMemo(() => {
-    const all = core.crops.map((c) => ({ c, slack: plantSlack(c, date), p: cropProfit(c, core.items[c.id], 0) })).filter((x) => x.slack !== null);
+    // same maths as the Season Planner: profit on one tile from today to the end of the season,
+    // sold the best way the machines you own allow
+    const all = core.crops
+      .map((c) => {
+        const opts = sellOptions(c.id, core, craft, machines, quality);
+        return {
+          c,
+          slack: plantSlack(c, date),
+          p: cropProfit(c, core.items[c.id], 0),
+          season: bestPlan([c], date.s, date.d, () => opts[0]?.value ?? priceAt(core.items[c.id], quality)).profit,
+          sellAs: opts[0]?.path.length ? opts[0].path[opts[0].path.length - 1].out : null,
+        };
+      })
+      .filter((x) => x.slack !== null);
     const ok = all.filter((x) => (x.c.rk ?? 0) <= rankIdx).sort((a, b) => b.p.gpd - a.p.gpd);
     const land = ok.filter((x) => x.c.k !== 'underwater');
     return {
@@ -50,7 +72,7 @@ export default function Today() {
       underwater: ok.filter((x) => x.c.k === 'underwater'),
       lockedCount: all.filter((x) => x.c.k !== 'underwater').length - land.length,
     };
-  }, [core, date, rankIdx]);
+  }, [core, date, rankIdx, craft, machines, quality]);
 
   const altarDone = core.altars.reduce((n, a) => n + a.bundles.filter((b) => b.items.filter((i) => offered[i.k]).length >= b.need).length, 0);
   const museumDone = Object.values(core.museum).flat().filter((id) => donated[id]).length;
@@ -232,10 +254,10 @@ export default function Today() {
         title={t('Still Plantable Today')}
         sub={
           <>
-            {t('Finish before {season} Day 28', { season })}
+            {t('Profit per tile if planted today, same as the Season Planner')}
             {lockedCount > 0 && (
               <>
-                {' · '}
+                <br />
                 <Link to="/settings" className="lock-note">
                   <Icon name="lock" size={13} /> {t('{n} more at higher rank', { n: lockedCount })}
                 </Link>
@@ -248,13 +270,24 @@ export default function Today() {
       <div className="sub-head">
         <Icon name="leaf" size={18} /> {t('Land farm')}
       </div>
-      <PlantRow list={plantable} />
+      <Chips>
+        <Chip active={plantSort === 'profit'} onClick={() => setPlantSort('profit')} color="mint" icon="coin">
+          {t('Most profit this season')}
+        </Chip>
+        <Chip active={plantSort === 'urgent'} onClick={() => setPlantSort('urgent')} color="mint" icon="clock">
+          {t('Plant soonest')}
+        </Chip>
+        <Chip active={plantSort === 'fast'} onClick={() => setPlantSort('fast')} color="mint" icon="leaf">
+          {t('Fastest grow')}
+        </Chip>
+      </Chips>
+      <PlantRow list={sortPlants(plantable, plantSort)} />
       <div className="sub-head">
         <Icon name="waves" size={18} /> {t('Underwater farm')}
         {underwaterOpen && <span className="muted small">· {t('{n} crops', { n: underwater.length })}</span>}
       </div>
       {underwaterOpen ? (
-        <PlantRow list={underwater} />
+        <PlantRow list={sortPlants(underwater, plantSort)} />
       ) : (
         <button className="locked-card tap" onClick={() => toggleFlag('unlocks', 'underwater', true)}>
           <Icon name="lock" size={22} />
@@ -282,7 +315,7 @@ export default function Today() {
             <span className="eyebrow pink">{t('STARLET TOWN RANK {r}', { r: rank })}</span>
             <h2>{v.word(RANK_TITLE[rank])}</h2>
           </div>
-          <span className="pill">{t('FREE')}</span>
+          <span className="pill">{t('{p} done', { p: pct(altarDone + museumDone + cookDone, idx.totals.bundles + idx.totals.museum + idx.totals.recipes) })}</span>
         </div>
         <div className="rings">
           <Link to="/altars">
@@ -344,14 +377,22 @@ function LovedChip({ npcKey }: { npcKey: string }) {
   );
 }
 
-type PlantItem = { c: import('../data').Crop; slack: number | null; p: { gpd: number } };
+type PlantItem = { c: import('../data').Crop; slack: number | null; p: { gpd: number }; season: number; sellAs: string | null };
+type PlantSort = 'profit' | 'urgent' | 'fast';
+function sortPlants(list: PlantItem[], by: PlantSort) {
+  const out = [...list];
+  if (by === 'profit') out.sort((a, b) => b.season - a.season);
+  else if (by === 'urgent') out.sort((a, b) => (a.slack ?? 0) - (b.slack ?? 0) || b.season - a.season);
+  else out.sort((a, b) => (a.c.fy ?? a.c.g) - (b.c.fy ?? b.c.g) || b.season - a.season);
+  return out;
+}
 function PlantRow({ list }: { list: PlantItem[] }) {
   const { core } = useData();
   const t = useT();
   if (!list.length) return <Empty>{t('Nothing can still grow before the season ends.')}</Empty>;
   return (
     <div className="h-scroll stagger">
-      {list.map(({ c, slack, p }) => {
+      {list.map(({ c, slack, season, sellAs }) => {
         const it = core.items[c.id];
         const urgent = slack !== null && slack !== Infinity && slack <= 3;
         return (
@@ -368,8 +409,17 @@ function PlantRow({ list }: { list: PlantItem[] }) {
                 </span>
               </div>
             </div>
+            {sellAs && (
+              <span className="sell-as small ellipsis">
+                → {t('Sell as')} {core.items[sellAs]?.n}
+              </span>
+            )}
             <div className="plant-foot">
-              <span className="gold">{fmtGpd(p.gpd)}</span>
+              <span className={`gold ${season < 0 ? 'neg' : ''}`}>
+                {season >= 0 ? '+' : ''}
+                {fmtG(season)}
+                <small> /{t('tile')}</small>
+              </span>
               <span className="left-pill">{slack === Infinity ? t('Year-round') : t('{n}d left', { n: slack ?? 0 })}</span>
             </div>
           </Link>

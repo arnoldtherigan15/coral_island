@@ -3420,3 +3420,89 @@ img {
 .row-link.unlock.on {
   outline: 2px solid rgba(69, 183, 164, 0.5);
 }
+
+/* gift tiles: long category names wrap inside the tile */
+.gift-tile {
+  gap: 10px;
+}
+.gift-tile b {
+  min-width: 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.gift-tile .mini-box {
+  width: 38px;
+  height: 38px;
+}
+/* plant card season profit */
+.plant-foot .gold small {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.gold.neg {
+  color: var(--red);
+}
+/* planner hero in light mode */
+[data-theme='light'] .plan-hero {
+  background: #ffffff;
+  border-color: #cfe6d3;
+  box-shadow: var(--shadow);
+}
+[data-theme='light'] .plan-hero::before {
+  content: none;
+}
+[data-theme='light'] .planner-cta {
+  background: #ffffff;
+  border-color: #cfe6d3;
+}
+.plan-hero {
+  position: relative;
+  overflow: hidden;
+}
+.plan-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--green), var(--teal));
+}
+.plan-empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* bundle cards can't clip (sticky header), so the accent is a real top border that follows the corners */
+.bundle-card::before {
+  content: none;
+}
+.bundle-card {
+  border-top-width: 5px;
+}
+.bundle-card.top-green { border-top-color: var(--green); }
+.bundle-card.top-blue { border-top-color: var(--blue); }
+.bundle-card.top-orange { border-top-color: var(--orange); }
+.bundle-card.top-purple { border-top-color: var(--purple); }
+.bundle-card.top-teal { border-top-color: var(--teal); }
+.bundle-card.top-red { border-top-color: var(--red); }
+
+/* gift tiles: break between words only */
+.gift-tile {
+  padding: 8px;
+  gap: 8px;
+}
+.gift-tile b {
+  font-size: 14px;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+.gift-tile .mini-box {
+  width: 34px;
+  height: 34px;
+}
+.gift-tile .mini-box img {
+  width: 28px;
+  height: 28px;
+}

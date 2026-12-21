@@ -163,14 +163,16 @@ export default function Planner() {
         <>
           <section className="plan-hero">
             <span className="eyebrow">{t('BEST PLAN · {season} {d}–28', { season: seasonName.toUpperCase(), d: day })}</span>
-            <div className="plan-total">
-              <b>{fmtG(best.profit * affordable)}</b>
-              <span>
-                {t('profit on {n} tiles', { n: affordable })} · {fmtG(best.profit)} / {t('tile')}
-              </span>
-            </div>
+            {best.steps.length > 0 && (
+              <div className="plan-total">
+                <b>{fmtG(best.profit * affordable)}</b>
+                <span>
+                  {t('profit on {n} tiles', { n: affordable })} · {fmtG(best.profit)} / {t('tile')}
+                </span>
+              </div>
+            )}
             {affordable < tiles && <p className="plan-warn">{t('Budget only covers {a} of {b} tiles.', { a: affordable, b: tiles })}</p>}
-            {!best.steps.length && <p>{t('Nothing can still grow before the season ends.')}</p>}
+            {!best.steps.length && <p className="plan-empty">{t('Nothing you can buy at rank {r} grows in {season}. Try another season or a higher rank.', { r: rank, season: seasonName })}</p>}
             <ol className="timeline">
               {best.steps.map((s, i) => {
                 const opt = options.get(s.crop.id)?.[0];
@@ -277,7 +279,7 @@ export default function Planner() {
               );
             })}
           </div>
-          {!ranking.length && <Empty>{t('Nothing can still grow before the season ends.')}</Empty>}
+          {!ranking.length && <Empty>{t('Nothing you can buy at rank {r} grows in {season}. Try another season or a higher rank.', { r: rank, season: seasonName })}</Empty>}
           <p className="muted small footnote">
             {t('Profit = selling value − seed cost, using the best way to sell with the machines you picked. Machine capacity and fertilizer are not counted. Fruit trees are left out because they take years to pay off.')}
           </p>

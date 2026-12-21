@@ -38,6 +38,16 @@ export default function Almanac() {
           </button>
         ))}
       </div>
+      <Link to="/planner" className="planner-cta tap">
+        <span className="app-tile sm bg-green">
+          <Icon name="calendar" size={24} />
+        </span>
+        <span className="row-text">
+          <b>{t('Season Planner')}</b>
+          <small>{t('Which seeds to buy & how to sell them for max profit')}</small>
+        </span>
+        <Icon name="chevron" size={20} />
+      </Link>
       {tab === 'crops' && <Crops />}
       {tab === 'cooking' && <Cooking />}
       {tab === 'crafting' && <CraftingTab />}

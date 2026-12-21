@@ -23,6 +23,7 @@ export type State = {
     quality: number; // 0 base .. 4 osmium
     townSort: 'name' | 'birthday' | 'hearts';
     lang: 'en' | 'id';
+    plan: { tiles: number; budget: number; machines: string[] };
   };
 };
 
@@ -44,6 +45,7 @@ export const defaultState: State = {
     hideDoneItems: false,
     quality: 0,
     townSort: 'name',
+    plan: { tiles: 30, budget: 0, machines: ['preservejar', 'keg'] },
     lang: typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('id') ? 'id' : 'en',
   },
 };

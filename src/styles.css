@@ -2977,3 +2977,234 @@ img {
 .wing-count {
   white-space: nowrap;
 }
+
+/* ---------- planner ---------- */
+.planner-cta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(79, 163, 92, 0.22), rgba(69, 183, 164, 0.12));
+  border: 1.5px solid rgba(79, 163, 92, 0.45);
+}
+.planner-cta b {
+  font-family: var(--font-head);
+  font-size: 18px;
+}
+.plan-controls .chips {
+  margin-bottom: 4px;
+}
+.plan-controls .field-label {
+  margin-top: 14px;
+}
+.plan-day {
+  font-family: var(--font-head);
+  font-size: 18px;
+  margin-top: 6px;
+}
+.range {
+  width: 100%;
+  accent-color: var(--coral);
+}
+.plan-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.plan-grid input,
+.calc input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--card-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+}
+.plan-hero {
+  border-radius: 28px;
+  padding: 20px;
+  background: linear-gradient(150deg, rgba(79, 163, 92, 0.3), rgba(69, 183, 164, 0.16));
+  border: 1.5px solid rgba(79, 163, 92, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.plan-hero .eyebrow {
+  color: #8fe0a0;
+}
+[data-theme='light'] .plan-hero .eyebrow {
+  color: #2f7a3a;
+}
+.plan-total b {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 34px;
+  color: var(--gold-text);
+  animation: pop-in 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.plan-total span {
+  color: var(--muted);
+}
+.plan-warn {
+  margin: 0;
+  color: var(--coral);
+  font-weight: 800;
+}
+.timeline {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0 0 0 14px;
+  border-left: 2.5px dashed rgba(79, 163, 92, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.timeline li {
+  position: relative;
+  animation: rise 0.4s both;
+}
+.timeline li::before {
+  content: '';
+  position: absolute;
+  left: -22px;
+  top: 6px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 4px rgba(79, 163, 92, 0.25);
+}
+.tl-day {
+  font-family: var(--font-head);
+  font-weight: 700;
+  color: #8fe0a0;
+  font-size: 14px;
+}
+[data-theme='light'] .tl-day {
+  color: #2f7a3a;
+}
+.tl-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  padding: 10px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+}
+.sell-as {
+  color: var(--gold-text) !important;
+}
+.sell-as em {
+  font-style: normal;
+  color: #7fd38b;
+  margin-left: 4px;
+}
+.plan-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.plan-summary span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.plan-summary b {
+  color: var(--text);
+}
+.plan-row {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.plan-row.open {
+  border-color: var(--gold-text);
+}
+.plan-row-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+}
+.rank-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 13px;
+  background: var(--card-2);
+  color: var(--muted);
+}
+.rank-num.r1 {
+  background: #d6a722;
+  color: #fff;
+}
+.rank-num.r2 {
+  background: #8197a6;
+  color: #fff;
+}
+.rank-num.r3 {
+  background: #b9743f;
+  color: #fff;
+}
+.sell-detail {
+  padding: 4px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: rise 0.3s both;
+}
+.sell-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--card-2);
+}
+.sell-opt.best {
+  outline: 2px solid rgba(242, 193, 78, 0.6);
+}
+.calc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1.5px dashed var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+.calc input {
+  width: 64px;
+  padding: 6px 8px;
+  font-size: 15px;
+  display: inline-block;
+}
+.calc b {
+  color: var(--text);
+  font-family: var(--font-head);
+}
+
+.tabbar.no-bleed {
+  margin: 0 0 4px;
+  padding: 0;
+}

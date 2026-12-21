@@ -263,6 +263,17 @@ export default function Today() {
         })}
       </div>
 
+      <Link to="/planner" className="planner-cta tap">
+        <span className="app-tile sm bg-green">
+          <Icon name="calendar" size={24} />
+        </span>
+        <span className="row-text">
+          <b>{date.d > 21 ? t('Plan next season') : t('Season Planner')}</b>
+          <small>{t('Which seeds to buy & how to sell them for max profit')}</small>
+        </span>
+        <Icon name="chevron" size={20} />
+      </Link>
+
       <section className="progress-card">
         <div className="progress-head">
           <div>

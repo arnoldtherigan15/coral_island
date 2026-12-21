@@ -11,6 +11,7 @@ import './styles.css';
 import { buildIndex, type Core, DataCtx, loadCore } from './data';
 import { applyTheme, useStore } from './store';
 import { Icon } from './components/Icon';
+import { loadOverlay, localizeCore, type Overlay, useT } from './i18n';
 import Today from './pages/Today';
 import Altars, { AltarDetail } from './pages/Altars';
 import Museum from './pages/Museum';
@@ -28,12 +29,13 @@ const TABS = [
 ];
 
 function BottomNav() {
+  const t = useT();
   return (
     <nav className="bottom-nav">
-      {TABS.map((t) => (
-        <NavLink key={t.to} to={t.to} end={t.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
-          <Icon name={t.icon} size={26} />
-          <span>{t.label}</span>
+      {TABS.map((tab) => (
+        <NavLink key={tab.to} to={tab.to} end={tab.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
+          <Icon name={tab.icon} size={26} />
+          <span>{t(tab.label)}</span>
         </NavLink>
       ))}
     </nav>
@@ -52,6 +54,13 @@ function App() {
   const [core, setCore] = useState<Core | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const theme = useStore((s) => s.ui.theme);
+  const lang = useStore((s) => s.ui.lang);
+  const [overlay, setOverlay] = useState<Overlay | null>(null);
+  const t = useT();
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    if (lang === 'id') loadOverlay().then((o) => setOverlay(o ?? { items: {}, text: {} }));
+  }, [lang]);
   useEffect(() => {
     applyTheme(theme);
     if (theme !== 'system') return;
@@ -63,13 +72,19 @@ function App() {
   useEffect(() => {
     loadCore().then(setCore, (e) => setErr(String(e)));
   }, []);
-  const ctx = useMemo(() => (core ? { core, idx: buildIndex(core) } : null), [core]);
+  const ctx = useMemo(() => {
+    if (!core) return null;
+    if (lang === 'id' && !overlay) return null;
+    const c = lang === 'id' && overlay ? localizeCore(core, overlay) : core;
+    const tx = (s?: string) => (s ? (lang === 'id' && overlay ? overlay.text[s] ?? s : s) : '');
+    return { core: c, idx: buildIndex(c), tx };
+  }, [core, lang, overlay]);
   if (err)
     return (
       <div className="splash">
-        <p>Could not load game data.</p>
+        <p>{t('Could not load game data.')}</p>
         <button className="btn" onClick={() => location.reload()}>
-          Retry
+          {t('Retry')}
         </button>
       </div>
     );
@@ -79,7 +94,7 @@ function App() {
         <div className="splash-logo">
           <Icon name="sparkle" size={40} />
         </div>
-        <p>Loading island…</p>
+        <p>{t('Loading island…')}</p>
       </div>
     );
   return (

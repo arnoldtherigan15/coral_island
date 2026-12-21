@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { type Altar, type Bundle, useData } from '../data';
 import { RANK_TITLE } from '../game';
+import { useT, useVocab } from '../i18n';
 import { setUi, toggleFlag, useStore } from '../store';
 import { Icon } from '../components/Icon';
 import { Bar, CheckCircle, DetailHeader, Empty, ItemIcon, PageHeader, RoundButton } from '../components/ui';
@@ -23,6 +24,8 @@ const altarStats = (a: Altar, offered: Record<string, true>) => {
 
 export default function Altars() {
   const { core, idx } = useData();
+  const t = useT();
+  const v = useVocab();
   const offered = useStore((s) => s.offered);
   const hide = useStore((s) => s.ui.hideDoneAltars);
   const rank = useStore((s) => s.rank);
@@ -33,22 +36,22 @@ export default function Altars() {
       <PageHeader
         icon="sparkle"
         color="coral"
-        title="Lake Temple & Altars"
-        sub={`${core.altars.length} Temple Shrines · ${total} Offerings`}
-        action={<RoundButton icon={hide ? 'eyeOff' : 'eye'} label={hide ? 'Show completed' : 'Hide completed'} active={hide} onClick={() => setUi('hideDoneAltars', !hide)} />}
+        title={t('Lake Temple & Altars')}
+        sub={t('{a} Temple Shrines · {b} Offerings', { a: core.altars.length, b: total })}
+        action={<RoundButton icon={hide ? 'eyeOff' : 'eye'} label={t(hide ? 'Show completed' : 'Hide completed')} active={hide} onClick={() => setUi('hideDoneAltars', !hide)} />}
       />
       <section className="temple-card">
         <div className="temple-ring">
           <b>{done}</b>
-          <span>of {total}</span>
+          <span>{t('of {n}', { n: total })}</span>
         </div>
         <div className="temple-text">
           <span className="eyebrow">
-            <span className="mint">LAKE TEMPLE PROGRESS</span> <span className="pink">· RANK {rank}</span>
+            <span className="mint">{t('LAKE TEMPLE PROGRESS')}</span> <span className="pink">· {t('RANK')} {rank}</span>
           </span>
-          <h2>{done === total ? 'All shrines restored!' : 'Restore the Island Shrines'}</h2>
+          <h2>{t(done === total ? 'All shrines restored!' : 'Restore the Island Shrines')}</h2>
           <Bar value={done} max={total} color="linear-gradient(90deg, var(--orange), var(--yellow), var(--teal))" />
-          <span className="muted small">{RANK_TITLE[rank]}</span>
+          <span className="muted small">{v.word(RANK_TITLE[rank])}</span>
         </div>
       </section>
       {core.altars.map((a) => {
@@ -73,7 +76,7 @@ export default function Altars() {
                     <Icon name="trophy" size={18} /> {a.reward}
                   </span>
                 ) : (
-                  <span className="muted">{a.bundles.length} offering bundles</span>
+                  <span className="muted">{t('{n} offering bundles', { n: a.bundles.length })}</span>
                 )}
               </div>
               <Icon name="chevron" size={22} className="muted" />
@@ -87,7 +90,7 @@ export default function Altars() {
                 ))}
               </div>
               <span className="muted strong">
-                {st.items}/{st.need} items offered
+                {t('{a}/{b} items offered', { a: st.items, b: st.need })}
               </span>
             </div>
             <div className="chips no-pad">
@@ -104,7 +107,7 @@ export default function Altars() {
           </Link>
         );
       })}
-      {hide && done === total && <Empty>All altars complete. 🎉</Empty>}
+      {hide && done === total && <Empty>{t('All altars complete. 🎉')}</Empty>}
     </div>
   );
 }
@@ -112,10 +115,12 @@ export default function Altars() {
 export function AltarDetail() {
   const { slug } = useParams();
   const { core } = useData();
+  const t = useT();
+  const v = useVocab();
   const offered = useStore((s) => s.offered);
   const hide = useStore((s) => s.ui.hideDoneItems);
   const a = core.altars.find((x) => x.slug === slug);
-  if (!a) return <Empty>Altar not found.</Empty>;
+  if (!a) return <Empty>{t('Altar not found.')}</Empty>;
   const st = altarStats(a, offered);
   return (
     <div className="page">
@@ -123,7 +128,7 @@ export function AltarDetail() {
         title={a.name}
         action={
           <button className="text-btn" onClick={() => setUi('hideDoneItems', !hide)}>
-            {hide ? 'Show Done' : 'Hide Done'}
+            {t(hide ? 'Show Done' : 'Hide Done')}
           </button>
         }
       />
@@ -134,7 +139,7 @@ export function AltarDetail() {
           </span>
           <div>
             <span className="small strong">
-              {st.bundles} of {a.bundles.length} Bundles Complete
+              {t('{a} of {b} Bundles Complete', { a: st.bundles, b: a.bundles.length })}
             </span>
             <h1>{a.name}</h1>
           </div>
@@ -143,7 +148,7 @@ export function AltarDetail() {
           <div className="hero-reward">
             <Icon name="trophy" size={26} />
             <span>
-              Altar Reward: <b>{a.reward}</b>
+              {t('Altar Reward:')} <b>{a.reward}</b>
             </span>
           </div>
         )}
@@ -157,18 +162,18 @@ export function AltarDetail() {
             <h3>{b.name}</h3>
             <span className={`count c-${a.color}`}>
               {d}/{b.need}
-              {b.need < b.items.length ? ` · Pick ${b.need} of ${b.items.length}` : ''}
+              {b.need < b.items.length ? ` · ${t('Pick {a} of {b}', { a: b.need, b: b.items.length })}` : ''}
             </span>
             <Bar value={d} max={b.need} color={`var(--${a.color})`} />
             <div className="bundle-reward">
-              <Icon name="gift" size={20} /> Reward:{' '}
+              <Icon name="gift" size={20} /> {t('Reward:')}{' '}
               {b.rewards.map((r, i) => (
                 <span key={i}>
                   {i > 0 && ', '}
                   {r.id ? (
                     <Link to={`/item/${r.id}`}>
                       {core.items[r.id]?.n}
-                      {r.recipe ? ' recipe' : ''}
+                      {r.recipe ? ` ${t('recipe')}` : ''}
                     </Link>
                   ) : (
                     r.n
@@ -184,7 +189,7 @@ export function AltarDetail() {
                 const name = it.id ? core.items[it.id]?.n : it.n;
                 return (
                   <li key={it.k} className={on ? 'on' : ''}>
-                    <CheckCircle on={on} onClick={() => toggleFlag('offered', it.k)} label={`Offered ${name}`} />
+                    <CheckCircle on={on} onClick={() => toggleFlag('offered', it.k)} label={t('Offered {name}', { name: name ?? '' })} />
                     <Link to={it.id ? `/item/${it.id}` : '#'} className="bundle-item-link" onClick={(e) => !it.id && e.preventDefault()}>
                       <span className={`icon-box bg-soft-${a.color}`}>
                         <ItemIcon id={it.id} icon={it.i} size={46} />
@@ -193,7 +198,7 @@ export function AltarDetail() {
                         <b>
                           {name} ×{it.a}
                         </b>
-                        {it.q && <span className={`qual q-${it.q}`}>★ {it.q[0].toUpperCase() + it.q.slice(1)} quality+</span>}
+                        {it.q && <span className={`qual q-${it.q}`}>★ {t('{q} quality+', { q: v.quality(['base', 'bronze', 'silver', 'gold', 'osmium'].indexOf(it.q)) })}</span>}
                       </span>
                     </Link>
                   </li>

@@ -20,7 +20,16 @@ if (!fs.existsSync(DB)) {
 
 const read = (f) => JSON.parse(fs.readFileSync(path.join(DB, f), 'utf8'));
 const en = read('i18n/en.json');
-const t = (k) => (k == null ? '' : en[k] ?? k);
+const idLang = read('i18n/id.json');
+// every English string we resolve from a game key also records its Indonesian version
+const textId = {};
+const t = (k) => {
+  if (k == null) return '';
+  const e = en[k] ?? k;
+  const i = idLang[k];
+  if (i && i !== e && typeof e === 'string') textId[e] = i;
+  return e;
+};
 const isKeyLike = (s) => /^[0-9A-F]{32}$/.test(s) || s.startsWith('DT_');
 
 const SEASONS = ['Spring', 'Summer', 'Fall', 'Winter'];
@@ -459,6 +468,26 @@ fs.mkdirSync(OUT_DATA, { recursive: true });
 fs.writeFileSync(path.join(OUT_DATA, 'core.json'), JSON.stringify(core));
 
 const kb = (f) => (fs.statSync(f).size / 1024).toFixed(0) + ' KB';
+// ---------- Indonesian overlay ----------
+const itemsId = {};
+for (const id of Object.keys(items)) {
+  const it = itemsById.get(id);
+  if (!it) continue;
+  const n = idLang[it.displayName];
+  const d = idLang[it.description];
+  const out = [];
+  if (n && n !== items[id].n) out[0] = n;
+  if (d && d !== items[id].d) out[1] = d;
+  if (out.length) itemsId[id] = out;
+}
+// item names/descriptions are already covered per id
+for (const it of Object.values(items)) {
+  delete textId[it.n];
+  if (it.d) delete textId[it.d];
+}
+fs.writeFileSync(path.join(OUT_DATA, 'lang-id.json'), JSON.stringify({ items: itemsId, text: textId }));
+console.log(`lang-id: ${Object.keys(itemsId).length} items, ${Object.keys(textId).length} texts, ${kb(path.join(OUT_DATA, 'lang-id.json'))}`);
+
 console.log(`game version ${version}`);
 console.log(`items ${Object.keys(items).length}, critters ${critters.length}, crops ${crops.length}, altars ${altars.length} (${altars.reduce((a, b) => a + b.bundles.length, 0)} bundles)`);
 console.log(`npcs ${npcs.length}, recipes ${recipes.length}, museum ${Object.values(museum).reduce((a, b) => a + b.length, 0)}`);

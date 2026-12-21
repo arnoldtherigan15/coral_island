@@ -59,17 +59,19 @@ export function critterSeasons(c: Critter) {
 export const ALL_TIMES = (t: string[]) => t.length === 4;
 export const ALL_WEATHER = (w: string[]) => w.length >= 6;
 
-export function rangeLabel(sp: Spawn) {
+type Short = (i: number) => string;
+const defShort: Short = (i) => SEASON_SHORT[i];
+const oneRange = (r: { s: number; f: number; es: number; t: number }, sh: Short) =>
+  r.s === r.es ? `${sh(r.s)} ${r.f}–${r.t}` : `${sh(r.s)} ${r.f} – ${sh(r.es)} ${r.t}`;
+export function rangeLabel(sp: Spawn, sh: Short = defShort) {
   if (!sp.r?.length) return null;
-  return sp.r
-    .map((r) => (r.s === r.es ? `${SEASON_SHORT[r.s]} ${r.f}–${r.t}` : `${SEASON_SHORT[r.s]} ${r.f} – ${SEASON_SHORT[r.es]} ${r.t}`))
-    .join(', ');
+  return sp.r.map((r) => oneRange(r, sh)).join(', ');
 }
-export function liveRangeLabel(c: Critter, date?: GameDate) {
+export function liveRangeLabel(c: Critter, date?: GameDate, sh: Short = defShort) {
   for (const sp of c.sp) {
     if (!sp.r?.length) continue;
     const r = (date && sp.r.find((x) => x.s === date.s || x.es === date.s)) || sp.r[0];
-    return r.s === r.es ? `${SEASON_SHORT[r.s]} ${r.f}–${r.t}` : `${SEASON_SHORT[r.s]} ${r.f} – ${SEASON_SHORT[r.es]} ${r.t}`;
+    return oneRange(r, sh);
   }
   return null;
 }

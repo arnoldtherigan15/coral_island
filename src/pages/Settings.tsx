@@ -4,10 +4,14 @@ import { RANK_TITLE, RANKS } from '../game';
 import { defaultState, getState, replaceState, setDate, setState, setUi, type Theme, useStore } from '../store';
 import { Icon } from '../components/Icon';
 import { DetailHeader, Segmented } from '../components/ui';
+import { type Lang, useT, useVocab } from '../i18n';
 
 export default function Settings() {
   const { core } = useData();
+  const t = useT();
+  const v = useVocab();
   const theme = useStore((s) => s.ui.theme);
+  const lang = useStore((s) => s.ui.lang);
   const rank = useStore((s) => s.rank);
   const year = useStore((s) => s.date.y);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -21,22 +25,22 @@ export default function Settings() {
     a.download = `coral-pal-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
-    setMsg('Backup downloaded.');
+    setMsg(t('Backup downloaded.'));
   };
   const importData = async (f: File) => {
     try {
       const json = JSON.parse(await f.text());
       if (typeof json !== 'object' || !json || !('date' in json)) throw new Error('bad');
       replaceState(json);
-      setMsg('Backup restored ✓');
+      setMsg(t('Backup restored ✓'));
     } catch {
-      setMsg('That file is not a Coral Pal backup.');
+      setMsg(t('That file is not a Coral Pal backup.'));
     }
   };
   const reset = () => {
-    if (confirm('Erase all progress (altars, museum, gifts, crops, cooking)? This cannot be undone.')) {
+    if (confirm(t('Erase all progress (altars, museum, gifts, crops, cooking)? This cannot be undone.'))) {
       setState(() => ({ ...defaultState, ui: getState().ui }));
-      setMsg('Progress reset.');
+      setMsg(t('Progress reset.'));
     }
   };
   const downloadAll = async () => {
@@ -61,27 +65,39 @@ export default function Settings() {
         }
       }),
     );
-    setMsg('All pictures saved for offline use ✓');
+    setMsg(t('All pictures saved for offline use ✓'));
   };
 
   return (
     <div className="page">
-      <DetailHeader title="Settings" />
+      <DetailHeader title={t('Settings')} />
       <section className="card">
-        <h3>Appearance</h3>
+        <h3>{t('Language')}</h3>
+        <Segmented<Lang>
+          value={lang}
+          onChange={(x) => setUi('lang', x)}
+          options={[
+            { v: 'en', label: 'English' },
+            { v: 'id', label: 'Bahasa Indonesia' },
+          ]}
+        />
+        <p className="muted small">{t('Item names, descriptions and altars use the official in-game Indonesian translation.')}</p>
+      </section>
+      <section className="card">
+        <h3>{t('Appearance')}</h3>
         <Segmented<Theme>
           value={theme}
           onChange={(v) => setUi('theme', v)}
           options={[
-            { v: 'system', label: 'System' },
-            { v: 'dark', label: 'Dark' },
-            { v: 'light', label: 'Light' },
+            { v: 'system', label: t('System') },
+            { v: 'dark', label: t('Dark') },
+            { v: 'light', label: t('Light') },
           ]}
         />
       </section>
       <section className="card">
-        <h3>Your Island</h3>
-        <span className="field-label">Town rank</span>
+        <h3>{t('Your Island')}</h3>
+        <span className="field-label">{t('Town rank')}</span>
         <div className="rank-picker">
           {RANKS.map((r) => (
             <button key={r} className={r === rank ? 'active' : ''} onClick={() => setState((s) => ({ ...s, rank: r }))}>
@@ -89,51 +105,60 @@ export default function Settings() {
             </button>
           ))}
         </div>
-        <p className="muted small">{RANK_TITLE[rank]}</p>
-        <span className="field-label">Year</span>
+        <p className="muted small">{v.word(RANK_TITLE[rank])}</p>
+        <span className="field-label">{t('Year')}</span>
         <div className="stepper">
-          <button className="round-btn sm" onClick={() => setDate({ y: Math.max(1, year - 1) })} aria-label="Previous year">
+          <button className="round-btn sm" onClick={() => setDate({ y: Math.max(1, year - 1) })} aria-label={t('Previous year')}>
             <Icon name="minus" size={18} />
           </button>
-          <b>Year {year}</b>
-          <button className="round-btn sm" onClick={() => setDate({ y: year + 1 })} aria-label="Next year">
+          <b>{t('Year {y}', { y: year })}</b>
+          <button className="round-btn sm" onClick={() => setDate({ y: year + 1 })} aria-label={t('Next year')}>
             <Icon name="plus" size={18} />
           </button>
         </div>
       </section>
       <section className="card">
-        <h3>Offline</h3>
-        <p className="muted small">The app works offline after the first visit. Save every picture now so nothing is missing in-game without internet (~11 MB).</p>
+        <h3>{t('Offline')}</h3>
+        <p className="muted small">{t('The app works offline after the first visit. Save every picture now so nothing is missing in-game without internet (~11 MB).')}</p>
         <button className="btn" onClick={downloadAll} disabled={!!dl && dl.done < dl.total}>
-          <Icon name="download" size={20} /> {dl ? (dl.done < dl.total ? `Saving ${dl.done}/${dl.total}…` : 'Saved ✓') : 'Save all pictures'}
+          <Icon name="download" size={20} /> {dl ? (dl.done < dl.total ? t('Saving {a}/{b}…', { a: dl.done, b: dl.total }) : t('Saved ✓')) : t('Save all pictures')}
         </button>
       </section>
       <section className="card">
-        <h3>Backup</h3>
-        <p className="muted small">Progress is stored on this device only. Export a backup to move it to another phone.</p>
+        <h3>{t('Backup')}</h3>
+        <p className="muted small">{t('Progress is stored on this device only. Export a backup to move it to another phone.')}</p>
         <div className="btn-row">
           <button className="btn" onClick={exportData}>
-            <Icon name="download" size={20} /> Export
+            <Icon name="download" size={20} /> {t('Export')}
           </button>
           <button className="btn" onClick={() => fileRef.current?.click()}>
-            <Icon name="upload" size={20} /> Import
+            <Icon name="upload" size={20} /> {t('Import')}
           </button>
           <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && importData(e.target.files[0])} />
         </div>
         <button className="btn danger" onClick={reset}>
-          <Icon name="trash" size={20} /> Reset progress
+          <Icon name="trash" size={20} /> {t('Reset progress')}
         </button>
         {msg && <p className="note">{msg}</p>}
       </section>
       <section className="card">
-        <h3>Install on your phone</h3>
+        <h3>{t('Install on your phone')}</h3>
         <p className="muted small">
-          <b>iPhone:</b> open in Safari → Share → <i>Add to Home Screen</i>.<br />
-          <b>Android:</b> Chrome menu → <i>Install app</i>.
+          <b>iPhone:</b> {t('open in Safari → Share →')} <i>{t('Add to Home Screen')}</i>.<br />
+          <b>Android:</b> {t('Chrome menu →')} <i>{t('Install app')}</i>.
         </p>
       </section>
       <section className="card">
-        <h3>About</h3>
+        <h3>{t('About')}</h3>
+        {lang === 'id' ? (
+          <p className="muted small">
+            Coral Pal adalah aplikasi pendamping tidak resmi buatan penggemar untuk Coral Island. Data game {core.version} (dibuat {core.builtAt}) diambil dari proyek open-source{' '}
+            <a href="https://coral.guide" target="_blank" rel="noreferrer">
+              coral.guide
+            </a>
+            ; tanggal festival dari Coral Island Wiki. Coral Island dan asetnya milik Stairway Games.
+          </p>
+        ) : (
         <p className="muted small">
           Coral Pal is an unofficial fan companion for Coral Island. Game data {core.version} (built {core.builtAt}) comes from the open-source{' '}
           <a href="https://coral.guide" target="_blank" rel="noreferrer">
@@ -141,6 +166,7 @@ export default function Settings() {
           </a>{' '}
           project; festival dates from the Coral Island Wiki. Coral Island and its assets belong to Stairway Games.
         </p>
+        )}
       </section>
     </div>
   );

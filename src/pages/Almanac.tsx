@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { type Crop, useData } from '../data';
-import { cropProfit, eventsOn, fmt, fmtG, fmtGpd, priceAt, QUALITIES, SEASON_SHORT, SEASONS, WEEKDAYS } from '../game';
+import { cropProfit, eventsOn, fmt, fmtG, fmtGpd, priceAt } from '../game';
+import { useT, useVocab } from '../i18n';
 import { setUi, toggleFlag, useStore } from '../store';
 import { Icon, SEASON_ICON } from '../components/Icon';
 import { Avatar, Bar, CheckCircle, Chip, Chips, Empty, ItemIcon, PageHeader, SearchBox, Segmented } from '../components/ui';
@@ -11,17 +12,18 @@ type Tab = 'crops' | 'cooking' | 'calendar' | 'search';
 export default function Almanac() {
   const [params, setParams] = useSearchParams();
   const tab = (params.get('tab') as Tab) || 'crops';
+  const t = useT();
   return (
     <div className="page">
-      <PageHeader icon="book" color="yellow" title="Almanac" sub="Crops, Kitchen, Calendar & Search" />
+      <PageHeader icon="book" color="yellow" title={t('Almanac')} sub={t('Crops, Kitchen, Calendar & Search')} />
       <Segmented
         value={tab}
         onChange={(v) => setParams({ tab: v }, { replace: true })}
         options={[
-          { v: 'crops', label: 'Crops' },
-          { v: 'cooking', label: 'Cooking' },
-          { v: 'calendar', label: 'Calendar' },
-          { v: 'search', label: 'Search' },
+          { v: 'crops', label: t('Crops') },
+          { v: 'cooking', label: t('Cooking') },
+          { v: 'calendar', label: t('Calendar') },
+          { v: 'search', label: t('Search') },
         ]}
       />
       {tab === 'crops' && <Crops />}
@@ -37,6 +39,8 @@ const QCOLOR = ['base', 'bronze', 'silver', 'gold', 'osmium'];
 
 function Crops() {
   const { core } = useData();
+  const t = useT();
+  const v = useVocab();
   const quality = useStore((s) => s.ui.quality);
   const shipped = useStore((s) => s.shipped);
   const [kind, setKind] = useState<Crop['k'] | 'all'>('all');
@@ -51,47 +55,47 @@ function Crops() {
     [core, kind, season, quality, unshipped, shipped],
   );
   const max = rows[0]?.p.gpd || 1;
-  const seasonsLabel = (c: Crop) => (c.s.length === 4 ? 'All year' : c.s.map((s) => SEASON_SHORT[s]).join('/'));
+  const seasonsLabel = (c: Crop) => (c.s.length === 4 ? t('All year') : c.s.map((s) => v.seasonShort(s)).join('/'));
   return (
     <>
       <Chips>
-        {QUALITIES.map((q, i) => (
-          <Chip key={q} active={quality === i} onClick={() => setUi('quality', i)} color={`q${i}`}>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <Chip key={i} active={quality === i} onClick={() => setUi('quality', i)} color={`q${i}`}>
             {i > 0 && '★ '}
-            {q}
+            {v.quality(i)}
           </Chip>
         ))}
       </Chips>
       <Chips>
         <Chip active={kind === 'all'} onClick={() => setKind('all')} color="mint">
-          All
+          {t('All')}
         </Chip>
         {(Object.keys(KIND_LABEL) as Crop['k'][]).map((k) => (
           <Chip key={k} active={kind === k} onClick={() => setKind(k)} color="mint">
-            {KIND_LABEL[k]}
+            {t(KIND_LABEL[k])}
           </Chip>
         ))}
-        {SEASON_SHORT.map((s, i) => (
-          <Chip key={s} active={season === i} onClick={() => setSeason(season === i ? null : i)} color={`season${i}`}>
-            {s}
+        {[0, 1, 2, 3].map((i) => (
+          <Chip key={i} active={season === i} onClick={() => setSeason(season === i ? null : i)} color={`season${i}`}>
+            {v.seasonShort(i)}
           </Chip>
         ))}
         <Chip active={unshipped} onClick={() => setUnshipped(!unshipped)} color="green" icon="box">
-          Not shipped
+          {t('Not shipped')}
         </Chip>
       </Chips>
       <div className="section-title">
         <h3 className="gold-title">
-          <Icon name="crown" size={26} /> Top Harvest Profits ({QUALITIES[quality]})
+          <Icon name="crown" size={26} /> {t('Top Harvest Profits ({q})', { q: v.quality(quality) })}
         </h3>
-        <span className="muted strong">{rows.length} crops</span>
+        <span className="muted strong">{t('{n} crops', { n: rows.length })}</span>
       </div>
       <div className="podium">
         {rows.slice(0, 3).map(({ c, p }, i) => (
           <Link key={c.id} to={`/item/${c.id}`} className={`podium-card ${i === 0 ? 'first' : ''}`}>
             <div className="row between">
               <span className={`rank-tag r${i + 1}`}>#{i + 1}</span>
-              <CheckCircle on={!!shipped[c.id]} onClick={() => toggleFlag('shipped', c.id)} dashed size={28} label="Shipped" />
+              <CheckCircle on={!!shipped[c.id]} onClick={() => toggleFlag('shipped', c.id)} dashed size={28} label={t('Shipped')} />
             </div>
             <span className="icon-box lg">
               <ItemIcon id={c.id} size={64} />
@@ -111,7 +115,7 @@ function Crops() {
             <div className="crop-mid">
               <b className="ellipsis">{core.items[c.id]?.n}</b>
               <span className="muted small ellipsis">
-                {seasonsLabel(c)} · {c.fy ?? c.g}d{c.rg ? ` +${c.rg}d` : ''} · {fmt(c.cost)} g seed
+                {seasonsLabel(c)} · {c.fy ?? c.g}d{c.rg ? ` +${c.rg}d` : ''} · {t('{n} g seed', { n: fmt(c.cost) })}
               </span>
               <Bar value={Math.max(0, p.gpd)} max={max} color="var(--yellow)" />
             </div>
@@ -119,12 +123,12 @@ function Crops() {
               <span className="gold">{fmtGpd(p.gpd)}</span>
               <span className="muted">{fmtG(priceAt(core.items[c.id], quality))}</span>
             </div>
-            <CheckCircle on={!!shipped[c.id]} onClick={() => toggleFlag('shipped', c.id)} dashed size={32} label="Shipped" />
+            <CheckCircle on={!!shipped[c.id]} onClick={() => toggleFlag('shipped', c.id)} dashed size={32} label={t('Shipped')} />
           </Link>
         ))}
       </div>
       <p className="muted small footnote">
-        g/d = profit per day over the crop's growing window (sell × harvests − seeds). Fruit trees & plants show steady-state yield per day.
+        {t("g/d = profit per day over the crop's growing window (sell × harvests − seeds). Fruit trees & plants show steady-state yield per day.")}
       </p>
     </>
   );
@@ -132,6 +136,8 @@ function Crops() {
 
 function Cooking() {
   const { core } = useData();
+  const t = useT();
+  const v = useVocab();
   const cooked = useStore((s) => s.cooked);
   const quality = useStore((s) => s.ui.quality);
   const [u, setU] = useState<string>('all');
@@ -155,7 +161,7 @@ function Cooking() {
         </span>
         <div className="wing-body">
           <div className="row between">
-            <h2>Kitchen Journal</h2>
+            <h2>{t('Kitchen Journal')}</h2>
             <b className="wing-count">
               {done} / {core.recipes.length}
             </b>
@@ -163,18 +169,18 @@ function Cooking() {
           <Bar value={done} max={core.recipes.length} color="rgba(255,255,255,.85)" />
         </div>
       </section>
-      <SearchBox value={q} onChange={setQ} placeholder="Search dishes or ingredients…" />
+      <SearchBox value={q} onChange={setQ} placeholder={t('Search dishes or ingredients…')} />
       <Chips>
         <Chip active={u === 'all'} onClick={() => setU('all')} color="mint">
-          All
+          {t('All')}
         </Chip>
         {utensils.map((x) => (
           <Chip key={x} active={u === x} onClick={() => setU(x)} color="mint">
-            {x}
+            {v.word(x)}
           </Chip>
         ))}
         <Chip active={hideDone} onClick={() => setHideDone(!hideDone)} color="green" icon="eyeOff">
-          Not cooked
+          {t('Not cooked')}
         </Chip>
       </Chips>
       <div className="list">
@@ -188,7 +194,7 @@ function Cooking() {
               <div className="crop-mid">
                 <b className="ellipsis">{it?.n}</b>
                 <span className="muted small">
-                  {r.u} · {fmtG(priceAt(it, quality))}
+                  {v.word(r.u)} · {fmtG(priceAt(it, quality))}
                 </span>
                 <div className="ing-strip">
                   {r.ing.map((i, k) => (
@@ -199,18 +205,20 @@ function Cooking() {
                   ))}
                 </div>
               </div>
-              <CheckCircle on={!!cooked[r.id]} onClick={() => toggleFlag('cooked', r.id)} dashed size={32} label="Cooked" />
+              <CheckCircle on={!!cooked[r.id]} onClick={() => toggleFlag('cooked', r.id)} dashed size={32} label={t('Cooked')} />
             </Link>
           );
         })}
       </div>
-      {!list.length && <Empty>No recipes match.</Empty>}
+      {!list.length && <Empty>{t('No recipes match.')}</Empty>}
     </>
   );
 }
 
 function Calendar() {
   const { core } = useData();
+  const t = useT();
+  const v = useVocab();
   const date = useStore((s) => s.date);
   const [s, setS] = useState(date.s);
   const [sel, setSel] = useState<number>(s === date.s ? date.d : 1);
@@ -218,16 +226,16 @@ function Calendar() {
   return (
     <>
       <Chips>
-        {SEASONS.map((n, i) => (
-          <Chip key={n} active={s === i} onClick={() => setS(i)} color={`season${i}`} icon={SEASON_ICON[i]}>
-            {n}
+        {[0, 1, 2, 3].map((i) => (
+          <Chip key={i} active={s === i} onClick={() => setS(i)} color={`season${i}`} icon={SEASON_ICON[i]}>
+            {v.season(i)}
           </Chip>
         ))}
       </Chips>
       <div className="calendar">
-        {WEEKDAYS.map((w) => (
+        {[1, 2, 3, 4, 5, 6, 7].map((w) => (
           <span key={w} className="cal-wd">
-            {w}
+            {v.weekday(w)}
           </span>
         ))}
         {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => {
@@ -245,18 +253,18 @@ function Calendar() {
         })}
       </div>
       <h3 className="cal-title">
-        {SEASONS[s]} {sel}
+        {v.season(s)} {sel}
       </h3>
-      {!events.length && <Empty>Nothing special this day.</Empty>}
+      {!events.length && <Empty>{t('Nothing special this day.')}</Empty>}
       <div className="list">
         {events.map((e, i) =>
           e.kind === 'bday' ? (
             <Link key={i} to={`/townies/${e.npc.key}`} className="event-row">
               <Avatar npc={e.npc} size={52} ring="var(--orange)" />
               <div>
-                <b>{e.npc.name}'s birthday</b>
+                <b>{t("{name}'s birthday", { name: e.npc.name })}</b>
                 <span className="muted small ellipsis">
-                  Loves:{' '}
+                  {t('Loves:')}{' '}
                   {e.npc.g.love
                     .slice(0, 3)
                     .map((g) => (typeof g === 'string' ? core.items[g]?.n : g.n))
@@ -271,10 +279,10 @@ function Calendar() {
                 <Icon name="sparkle" size={24} />
               </span>
               <div>
-                <b>{e.f.n}</b>
+                <b>{v.word(e.f.n)}</b>
                 <span className="muted small">
-                  {e.f.end ? `${SEASON_SHORT[e.f.s]} ${e.f.d}–${e.f.end} · ` : ''}
-                  {e.f.time} · {e.f.loc}
+                  {e.f.end ? `${v.seasonShort(e.f.s)} ${e.f.d}–${e.f.end} · ` : ''}
+                  {e.f.time} · {v.word(e.f.loc)}
                 </span>
               </div>
             </div>
@@ -287,6 +295,8 @@ function Calendar() {
 
 function Search() {
   const { core } = useData();
+  const t = useT();
+  const v = useVocab();
   const [q, setQ] = useState('');
   const needle = q.trim().toLowerCase();
   const res = useMemo(() => {
@@ -301,15 +311,15 @@ function Search() {
   }, [core, needle]);
   return (
     <>
-      <SearchBox value={q} onChange={setQ} placeholder="Search any item, fish, dish or villager…" />
-      {needle.length < 2 && <Empty>Type at least 2 letters. Search covers {fmt(Object.keys(core.items).length)} items and {core.npcs.length} townies.</Empty>}
+      <SearchBox value={q} onChange={setQ} placeholder={t('Search any item, fish, dish or villager…')} />
+      {needle.length < 2 && <Empty>{t('Type at least 2 letters. Search covers {a} items and {b} townies.', { a: fmt(Object.keys(core.items).length), b: core.npcs.length })}</Empty>}
       <div className="list">
         {res.npcs.map((n) => (
           <Link key={n.key} to={`/townies/${n.key}`} className="event-row">
             <Avatar npc={n} size={48} />
             <div>
               <b>{n.name}</b>
-              <span className="muted small">Townie{n.bd ? ` · Birthday ${SEASON_SHORT[n.bd.s]} ${n.bd.d}` : ''}</span>
+              <span className="muted small">{t('Townie')}{n.bd ? ` · ${t('Birthday {d}', { d: `${v.seasonShort(n.bd.s)} ${n.bd.d}` })}` : ''}</span>
             </div>
             <Icon name="chevron" size={18} />
           </Link>
@@ -324,7 +334,7 @@ function Search() {
               <div>
                 <b>{it.n}</b>
                 <span className="muted small">
-                  {it.c.replace(/([a-z])([A-Z])/g, '$1 $2')} · {fmtG(it.p)}
+                  {v.word(it.c).replace(/([a-z])([A-Z])/g, '$1 $2')} · {fmtG(it.p)}
                 </span>
               </div>
               <Icon name="chevron" size={18} />
@@ -332,7 +342,7 @@ function Search() {
           );
         })}
       </div>
-      {needle.length >= 2 && !res.items.length && !res.npcs.length && <Empty>No results for “{q}”.</Empty>}
+      {needle.length >= 2 && !res.items.length && !res.npcs.length && <Empty>{t('No results for “{q}”.', { q })}</Empty>}
     </>
   );
 }

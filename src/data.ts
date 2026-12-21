@@ -130,7 +130,7 @@ export function buildIndex(core: Core): Index {
   };
 }
 
-export const DataCtx = createContext<{ core: Core; idx: Index } | null>(null);
+export const DataCtx = createContext<{ core: Core; idx: Index; tx: (s?: string) => string } | null>(null);
 export function useData() {
   const v = useContext(DataCtx);
   if (!v) throw new Error('data not loaded');

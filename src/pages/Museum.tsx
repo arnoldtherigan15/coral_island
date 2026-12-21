@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { type Core, useData } from '../data';
-import { fmtG, isInSeason, isLive, isToday, SEASON_SHORT } from '../game';
+import { fmtG, isInSeason, isLive, isToday } from '../game';
+import { useT, useVocab } from '../i18n';
 import { toggleFlag, useStore } from '../store';
 import { Icon } from '../components/Icon';
 import { Bar, CheckCircle, Chip, Chips, Empty, ItemIcon, PageHeader, SearchBox } from '../components/ui';
@@ -19,6 +20,8 @@ const LIVING: Tab[] = ['fish', 'insects', 'critters'];
 
 export default function Museum() {
   const { core, idx } = useData();
+  const t = useT();
+  const v = useVocab();
   const [params, setParams] = useSearchParams();
   const tab = (params.get('tab') as Tab) || 'fish';
   const filter = params.get('f') || '';
@@ -32,7 +35,7 @@ export default function Museum() {
     setParams(p, { replace: true });
   };
   const living = LIVING.includes(tab);
-  const meta = TABS.find((t) => t.v === tab)!;
+  const meta = TABS.find((tb) => tb.v === tab)!;
   const ids = core.museum[tab];
   const doneTotal = Object.values(core.museum).flat().filter((id) => donated[id]).length;
   const doneTab = ids.filter((id) => donated[id]).length;
@@ -59,14 +62,14 @@ export default function Museum() {
       <PageHeader
         icon="museum"
         color="teal"
-        title="Museum Almanac"
-        sub={`${doneTotal} of ${idx.totals.museum} Donated to Scott's Museum`}
+        title={t('Museum Almanac')}
+        sub={t("{a} of {b} Donated to Scott's Museum", { a: doneTotal, b: idx.totals.museum })}
       />
-      <SearchBox value={q} onChange={setQ} placeholder={`Search ${meta.label.toLowerCase()}…`} />
+      <SearchBox value={q} onChange={setQ} placeholder={t('Search {x}…', { x: t(meta.label).toLowerCase() })} />
       <Chips>
-        {TABS.map((t) => (
-          <Chip key={t.v} active={tab === t.v} onClick={() => set('tab', t.v)} icon={t.icon} color="blue">
-            {t.label} <span className="chip-count">{core.museum[t.v].filter((id) => donated[id]).length}/{core.museum[t.v].length}</span>
+        {TABS.map((tb) => (
+          <Chip key={tb.v} active={tab === tb.v} onClick={() => set('tab', tb.v)} icon={tb.icon} color="blue">
+            {t(tb.label)} <span className="chip-count">{core.museum[tb.v].filter((id) => donated[id]).length}/{core.museum[tb.v].length}</span>
           </Chip>
         ))}
       </Chips>
@@ -76,7 +79,7 @@ export default function Museum() {
         </span>
         <div className="wing-body">
           <div className="row between">
-            <h2>{meta.wing}</h2>
+            <h2>{t(meta.wing)}</h2>
             <b className="wing-count">
               {doneTab} / {ids.length}
             </b>
@@ -88,20 +91,20 @@ export default function Museum() {
         {living && (
           <>
             <Chip active={filter === 'now'} onClick={() => set('f', filter === 'now' ? '' : 'now')} color="red" icon="clock">
-              Right Now
+              {t('Right Now')}
             </Chip>
             <Chip active={filter === 'today'} onClick={() => set('f', filter === 'today' ? '' : 'today')} color="orange" icon="calendar">
-              Today
+              {t('Today')}
             </Chip>
-            {SEASON_SHORT.map((s, i) => (
-              <Chip key={s} active={filter === 's' + i} onClick={() => set('f', filter === 's' + i ? '' : 's' + i)} color={`season${i}`}>
-                {s}
+            {[0, 1, 2, 3].map((i) => (
+              <Chip key={i} active={filter === 's' + i} onClick={() => set('f', filter === 's' + i ? '' : 's' + i)} color={`season${i}`}>
+                {v.seasonShort(i)}
               </Chip>
             ))}
           </>
         )}
         <Chip active={filter === 'missing'} onClick={() => set('f', filter === 'missing' ? '' : 'missing')} color="green" icon="eyeOff">
-          Missing
+          {t('Missing')}
         </Chip>
       </Chips>
       <div className="grid-3">
@@ -114,8 +117,8 @@ export default function Museum() {
           return (
             <Link key={id} to={`/item/${id}`} className={`museum-card ${on ? 'done' : ''}`}>
               <div className="museum-card-top">
-                {now ? <span className="tag now">NOW</span> : today ? <span className="dot blue" title="Available today" /> : c ? <span className="dot" /> : <span />}
-                <CheckCircle on={on} onClick={() => toggleFlag('donated', id)} dashed size={30} label={`Donated ${it.n}`} />
+                {now ? <span className="tag now">{t('NOW')}</span> : today ? <span className="dot blue" title={t('Available today')} /> : c ? <span className="dot" /> : <span />}
+                <CheckCircle on={on} onClick={() => toggleFlag('donated', id)} dashed size={30} label={t('Donated {name}', { name: it.n })} />
               </div>
               <ItemIcon id={id} size={68} />
               <b className="clamp-2">{it.n}</b>
@@ -124,7 +127,7 @@ export default function Museum() {
           );
         })}
       </div>
-      {!list.length && <Empty>{filter === 'missing' ? 'Everything here is donated! 🎉' : 'Nothing matches.'}</Empty>}
+      {!list.length && <Empty>{t(filter === 'missing' ? 'Everything here is donated! 🎉' : 'Nothing matches.')}</Empty>}
     </div>
   );
 }

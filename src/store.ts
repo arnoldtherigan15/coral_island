@@ -21,6 +21,7 @@ export type State = {
     hideDoneItems: boolean;
     quality: number; // 0 base .. 4 osmium
     townSort: 'name' | 'birthday' | 'hearts';
+    lang: 'en' | 'id';
   };
 };
 
@@ -35,7 +36,14 @@ export const defaultState: State = {
   cooked: {},
   gifts: {},
   hearts: {},
-  ui: { theme: 'system', hideDoneAltars: false, hideDoneItems: false, quality: 0, townSort: 'name' },
+  ui: {
+    theme: 'system',
+    hideDoneAltars: false,
+    hideDoneItems: false,
+    quality: 0,
+    townSort: 'name',
+    lang: typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('id') ? 'id' : 'en',
+  },
 };
 
 function load(): State {

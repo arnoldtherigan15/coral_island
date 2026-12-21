@@ -1,0 +1,1 @@
+{"s":[{"t":"Where to buy","r":[{"txt":"Band of Smiles","sub":"140 g","icon":"shop"}]},{"t":"Crafting recipe","r":[{"txt":"Any Monster Essence","i":"T_AnyMonsterEssence_Sprite","sub":"×1"},{"txt":"Any Egg","i":"T_AnyEgg_Sprite","sub":"×1"}]},{"t":"Used in cooking","r":[{"id":"item_80088","sub":"Pot"}]}],"eat":{"h":0,"st":0,"buff":"Monster Aggro Increase"}}

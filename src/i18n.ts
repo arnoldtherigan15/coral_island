@@ -295,6 +295,12 @@ const ID: Record<string, string> = {
   'Town rank {r}': 'Rank kota {r}',
   'Season Planner': 'Perencana Musim',
   'Land farm': 'Kebun darat',
+  'Underwater farm not unlocked yet': 'Kebun bawah laut belum terbuka',
+  'Unlocked it in your game? Tap to show underwater crops.': 'Sudah terbuka di game? Ketuk untuk menampilkan tanaman bawah laut.',
+  'Island Progress': 'Progres Pulau',
+  'Tick what you have unlocked in your game. Today and the Season Planner only suggest what you can actually use.':
+    'Centang yang sudah terbuka di game kamu. Halaman Hari Ini dan Perencana Musim hanya menyarankan yang benar-benar bisa kamu pakai.',
+  'Merfolk Kingdom farm for underwater crops': 'Kebun di Kerajaan Merfolk untuk tanaman bawah laut',
   'Underwater farm': 'Kebun bawah laut',
   'Plan next season': 'Rencanakan musim depan',
   'What to plant & how to sell it': 'Tanam apa & jual dalam bentuk apa',

@@ -1,5 +1,5 @@
 :root {
-  --font-head: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --font-head: 'Quicksand', 'Nunito', system-ui, sans-serif;
   --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
   --radius: 26px;
   --radius-sm: 16px;
@@ -69,7 +69,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
-  font-weight: 600;
+  font-weight: 500;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
 }
@@ -129,7 +129,7 @@ img {
   font-size: 13px;
 }
 .strong {
-  font-weight: 800;
+  font-weight: 700;
 }
 .center {
   text-align: center;
@@ -157,7 +157,7 @@ img {
 }
 .gold {
   color: var(--gold-text);
-  font-weight: 800;
+  font-weight: 700;
   font-family: var(--font-head);
 }
 .gold.big {
@@ -567,13 +567,13 @@ img {
   border-radius: 999px;
   background: var(--card-2);
   color: var(--mint);
-  font-weight: 800;
+  font-weight: 700;
   font-family: var(--font-head);
   font-size: 15px;
 }
 .tag {
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 4px 10px;
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.35);
@@ -630,7 +630,7 @@ img {
 .eyebrow {
   font-size: 13px;
   letter-spacing: 0.16em;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .empty {
@@ -886,7 +886,7 @@ img {
   padding: 8px 14px;
   border-radius: 999px;
   background: rgba(10, 30, 40, 0.28);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.16em;
   font-size: 13px;
 }
@@ -899,7 +899,7 @@ img {
   border-radius: 999px;
   border: 2px solid rgba(255, 255, 255, 0.4);
   background: rgba(10, 30, 40, 0.2);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.12em;
   font-size: 13px;
 }
@@ -1224,7 +1224,7 @@ img {
   border-radius: 999px;
   background: rgba(207, 90, 69, 0.2);
   color: #f08a6c;
-  font-weight: 800;
+  font-weight: 700;
   font-family: var(--font-head);
 }
 .progress-card {
@@ -1528,7 +1528,7 @@ img {
 }
 .bundle-reward {
   color: var(--gold-text);
-  font-weight: 800;
+  font-weight: 700;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1579,7 +1579,7 @@ img {
 }
 .qual {
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .q-bronze {
   color: #d08a52;
@@ -1705,7 +1705,7 @@ img {
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.35);
   color: #fff;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 13px;
 }
 .npc-heart {
@@ -1976,7 +1976,7 @@ img {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
-  font-weight: 800;
+  font-weight: 700;
 }
 .field b {
   font-size: 19px;
@@ -2016,7 +2016,7 @@ img {
 }
 .qual-cell span {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2089,7 +2089,7 @@ img {
   margin-bottom: 12px;
 }
 .react-label {
-  font-weight: 800;
+  font-weight: 700;
   font-size: 13px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -2254,7 +2254,7 @@ img {
   text-align: center;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .cal-day {
   aspect-ratio: 1 / 1.15;
@@ -2334,7 +2334,7 @@ img {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
-  font-weight: 800;
+  font-weight: 700;
   margin: 10px 0 8px;
 }
 .rank-picker {
@@ -2485,7 +2485,7 @@ img {
   background: rgba(207, 90, 69, 0.2);
   color: var(--coral);
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   vertical-align: middle;
   font-family: var(--font-body);
 }
@@ -3052,7 +3052,7 @@ img {
 .plan-warn {
   margin: 0;
   color: var(--coral);
-  font-weight: 800;
+  font-weight: 700;
 }
 .timeline {
   list-style: none;
@@ -3251,7 +3251,7 @@ img {
   gap: 10px;
   padding: 2px 4px;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   opacity: 0.9;
 }
 .day-slider input {
@@ -3386,4 +3386,37 @@ img {
 }
 .altar-filter {
   margin-top: 2px;
+}
+
+.sub-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--muted);
+  margin: 2px 2px -6px;
+}
+.locked-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 20px;
+  border: 1.5px dashed var(--line);
+  background: var(--card);
+  color: var(--muted);
+  text-align: left;
+}
+.locked-card b {
+  color: var(--text);
+}
+.row-link.unlock {
+  width: 100%;
+  text-align: left;
+}
+.row-link.unlock.on {
+  outline: 2px solid rgba(69, 183, 164, 0.5);
 }

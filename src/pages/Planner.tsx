@@ -4,7 +4,7 @@ import { type Crafting, type Crop, loadCrafting, useData } from '../data';
 import { fmt, fmtG, RANKS } from '../game';
 import { useLang, useT, useVocab } from '../i18n';
 import { bestPlan, PLAN_MACHINES, plannable, processingHours, type SellOption, sellOptions } from '../planner';
-import { getState, setState, setUi, useStore } from '../store';
+import { getState, setState, setUi, toggleFlag, useStore } from '../store';
 import { Icon, SEASON_ICON } from '../components/Icon';
 import { Chip, Chips, Empty, ItemIcon, PageHeader, SkeletonList } from '../components/ui';
 import { fmtDuration } from './Crafting';
@@ -36,6 +36,7 @@ export default function Planner() {
   const [day, setDay] = useState(planNext ? 1 : date.d);
   const [open, setOpen] = useState<string | null>(null);
   const [farm, setFarm] = useState<'land' | 'underwater'>('land');
+  const underwaterOpen = useStore((s) => !!s.unlocks.underwater);
 
   const machineName = (key: string) => {
     const m = craft?.machines.find((x) => x.key === key);
@@ -147,9 +148,18 @@ export default function Planner() {
         </Chips>
       </section>
 
+      {farm === 'underwater' && !underwaterOpen && (
+        <button className="locked-card tap" onClick={() => toggleFlag('unlocks', 'underwater', true)}>
+          <Icon name="lock" size={22} />
+          <span className="row-text">
+            <b>{t('Underwater farm not unlocked yet')}</b>
+            <small>{t('Unlocked it in your game? Tap to show underwater crops.')}</small>
+          </span>
+        </button>
+      )}
       {!craft && <SkeletonList rows={3} />}
 
-      {craft && (
+      {craft && (farm === 'land' || underwaterOpen) && (
         <>
           <section className="plan-hero">
             <span className="eyebrow">{t('BEST PLAN · {season} {d}–28', { season: seasonName.toUpperCase(), d: day })}</span>

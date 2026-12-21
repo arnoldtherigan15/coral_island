@@ -4,6 +4,15 @@ import { isPerennial, priceAt } from './game';
 /** Machines that turn one crop into a product (1:1-ish) worth considering for profit. */
 export const PLAN_MACHINES = ['preservejar', 'keg', 'barrel', 'mill', 'oilpress', 'dehydrator', 'dyemakermachine'] as const;
 export type PlanMachine = (typeof PLAN_MACHINES)[number];
+export const MACHINE_ITEM: Record<string, string> = {
+  preservejar: 'item_65017',
+  keg: 'item_65020',
+  barrel: 'item_65022',
+  mill: 'item_110007',
+  oilpress: 'item_65021',
+  dehydrator: 'item_94067',
+  dyemakermachine: 'item_65059',
+};
 
 export type SellOption = {
   path: { machine: string; out: string; tm: number }[]; // empty = sell raw

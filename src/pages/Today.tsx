@@ -40,10 +40,16 @@ export default function Today() {
   const festToday = upcoming.find((e) => e.kind === 'fest' && e.d === date.d);
 
   const rankIdx = RANKS.indexOf(rank);
-  const { plantable, lockedCount } = useMemo(() => {
+  const underwaterOpen = useStore((s) => !!s.unlocks.underwater);
+  const { plantable, underwater, lockedCount } = useMemo(() => {
     const all = core.crops.map((c) => ({ c, slack: plantSlack(c, date), p: cropProfit(c, core.items[c.id], 0) })).filter((x) => x.slack !== null);
     const ok = all.filter((x) => (x.c.rk ?? 0) <= rankIdx).sort((a, b) => b.p.gpd - a.p.gpd);
-    return { plantable: ok, lockedCount: all.length - ok.length };
+    const land = ok.filter((x) => x.c.k !== 'underwater');
+    return {
+      plantable: land,
+      underwater: ok.filter((x) => x.c.k === 'underwater'),
+      lockedCount: all.filter((x) => x.c.k !== 'underwater').length - land.length,
+    };
   }, [core, date, rankIdx]);
 
   const altarDone = core.altars.reduce((n, a) => n + a.bundles.filter((b) => b.items.filter((i) => offered[i.k]).length >= b.need).length, 0);
@@ -239,32 +245,25 @@ export default function Today() {
         }
         badge={t('{n} crops', { n: plantable.length })}
       />
-      <div className="h-scroll stagger">
-        {plantable.map(({ c, slack, p }) => {
-          const it = core.items[c.id];
-          const urgent = slack !== null && slack !== Infinity && slack <= 3;
-          return (
-            <Link key={c.id} to={`/item/${c.id}`} className={`plant-card tap ${urgent ? 'urgent' : ''}`}>
-              <div className="plant-head">
-                <span className="icon-box">
-                  <ItemIcon id={c.id} size={50} />
-                </span>
-                <div>
-                  <b className="ellipsis">{it?.n}</b>
-                  <span className="muted">
-                    {t('{n}d grow', { n: c.fy ?? c.g })}
-                    {c.rg ? ` · +${c.rg}` : ''}
-                  </span>
-                </div>
-              </div>
-              <div className="plant-foot">
-                <span className="gold">{fmtGpd(p.gpd)}</span>
-                <span className="left-pill">{slack === Infinity ? t('Year-round') : t('{n}d left', { n: slack ?? 0 })}</span>
-              </div>
-            </Link>
-          );
-        })}
+      <div className="sub-head">
+        <Icon name="leaf" size={18} /> {t('Land farm')}
       </div>
+      <PlantRow list={plantable} />
+      <div className="sub-head">
+        <Icon name="waves" size={18} /> {t('Underwater farm')}
+        {underwaterOpen && <span className="muted small">· {t('{n} crops', { n: underwater.length })}</span>}
+      </div>
+      {underwaterOpen ? (
+        <PlantRow list={underwater} />
+      ) : (
+        <button className="locked-card tap" onClick={() => toggleFlag('unlocks', 'underwater', true)}>
+          <Icon name="lock" size={22} />
+          <span className="row-text">
+            <b>{t('Underwater farm not unlocked yet')}</b>
+            <small>{t('Unlocked it in your game? Tap to show underwater crops.')}</small>
+          </span>
+        </button>
+      )}
 
       <Link to="/planner" className="planner-cta tap">
         <span className="app-tile sm bg-green">
@@ -342,5 +341,40 @@ function LovedChip({ npcKey }: { npcKey: string }) {
       <Icon name="gift" size={20} className="pink" />
       <span className="ellipsis">{first.n}</span>
     </span>
+  );
+}
+
+type PlantItem = { c: import('../data').Crop; slack: number | null; p: { gpd: number } };
+function PlantRow({ list }: { list: PlantItem[] }) {
+  const { core } = useData();
+  const t = useT();
+  if (!list.length) return <Empty>{t('Nothing can still grow before the season ends.')}</Empty>;
+  return (
+    <div className="h-scroll stagger">
+      {list.map(({ c, slack, p }) => {
+        const it = core.items[c.id];
+        const urgent = slack !== null && slack !== Infinity && slack <= 3;
+        return (
+          <Link key={c.id} to={`/item/${c.id}`} className={`plant-card tap ${urgent ? 'urgent' : ''}`}>
+            <div className="plant-head">
+              <span className="icon-box">
+                <ItemIcon id={c.id} size={50} />
+              </span>
+              <div>
+                <b className="ellipsis">{it?.n}</b>
+                <span className="muted">
+                  {t('{n}d grow', { n: c.fy ?? c.g })}
+                  {c.rg ? ` · +${c.rg}` : ''}
+                </span>
+              </div>
+            </div>
+            <div className="plant-foot">
+              <span className="gold">{fmtGpd(p.gpd)}</span>
+              <span className="left-pill">{slack === Infinity ? t('Year-round') : t('{n}d left', { n: slack ?? 0 })}</span>
+            </div>
+          </Link>
+        );
+      })}
+    </div>
   );
 }

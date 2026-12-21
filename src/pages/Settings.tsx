@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
 import { iconUrl, portraitUrl, useData } from '../data';
 import { RANK_TITLE, RANKS } from '../game';
-import { defaultState, getState, replaceState, setDate, setState, setUi, type Theme, useStore } from '../store';
+import { defaultState, getState, replaceState, setDate, setState, setUi, type Theme, toggleFlag, useStore } from '../store';
 import { Icon } from '../components/Icon';
-import { DetailHeader, Segmented } from '../components/ui';
+import { CheckCircle, DetailHeader, ItemIcon, Segmented } from '../components/ui';
+import { MACHINE_ITEM, PLAN_MACHINES } from '../planner';
 import { type Lang, useT, useVocab } from '../i18n';
 
 export default function Settings() {
@@ -12,6 +13,8 @@ export default function Settings() {
   const v = useVocab();
   const theme = useStore((s) => s.ui.theme);
   const lang = useStore((s) => s.ui.lang);
+  const unlocks = useStore((s) => s.unlocks);
+  const plan = useStore((s) => s.ui.plan);
   const rank = useStore((s) => s.rank);
   const year = useStore((s) => s.date.y);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -115,6 +118,40 @@ export default function Settings() {
           <button className="round-btn sm" onClick={() => setDate({ y: year + 1 })} aria-label={t('Next year')}>
             <Icon name="plus" size={18} />
           </button>
+        </div>
+      </section>
+      <section className="card">
+        <h3>{t('Island Progress')}</h3>
+        <p className="muted small">{t('Tick what you have unlocked in your game. Today and the Season Planner only suggest what you can actually use.')}</p>
+        <div className="rows">
+          <div role="button" className={`row-link unlock ${unlocks.underwater ? 'on' : ''}`} onClick={() => toggleFlag('unlocks', 'underwater')}>
+            <span className="app-tile xs bg-teal">
+              <Icon name="waves" size={18} />
+            </span>
+            <span className="row-text">
+              <b>{t('Underwater farm')}</b>
+              <small>{t('Merfolk Kingdom farm for underwater crops')}</small>
+            </span>
+            <CheckCircle on={!!unlocks.underwater} onClick={() => toggleFlag('unlocks', 'underwater')} size={28} />
+          </div>
+        </div>
+        <span className="field-label">{t('Machines I own')}</span>
+        <div className="rows">
+          {PLAN_MACHINES.map((m) => {
+            const on = plan.machines.includes(m);
+            const toggle = () => setState((s) => ({ ...s, ui: { ...s.ui, plan: { ...s.ui.plan, machines: on ? s.ui.plan.machines.filter((x) => x !== m) : [...s.ui.plan.machines, m] } } }));
+            return (
+              <div role="button" key={m} className={`row-link unlock ${on ? 'on' : ''}`} onClick={toggle}>
+                <span className="icon-box sm">
+                  <ItemIcon id={MACHINE_ITEM[m]} size={30} />
+                </span>
+                <span className="row-text">
+                  <b>{core.items[MACHINE_ITEM[m]]?.n ?? m}</b>
+                </span>
+                <CheckCircle on={on} onClick={toggle} size={28} />
+              </div>
+            );
+          })}
         </div>
       </section>
       <section className="card">
